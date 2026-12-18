@@ -1,0 +1,98 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The machine listens to itself: how quality control for narration evolved | Devlog</title>
+<meta name="description" content="From catching errors by hand with a dictionary of characters that have more than one reading, to an automatic loop of &quot;synthesize → transcribe itself → compare → re-voice&quot;: how quality control for Chinese TTS narration grew. 12/09 update: the actual listen-back record for one episode, and English keywords checked one by one against native English speakers' pronunciation.">
+<link rel="stylesheet" href="../style.css"></head><body><main>
+<p class="muted">Devlog · 2026-11-08 (<a href="#update-1209">12/09 update: a real listen-back log for one episode, with English words checked one by one too</a>) · Series (3) Sound · <a href="2026-11-08-audio-selfcheck.html" lang="zh-Hant">中文版</a></p>
+<h1>The machine listens to itself: how quality control for narration evolved</h1>
+
+<p>All of the narration is read from the script by a local voice-cloning model (F5-TTS). It sounds like a straight line, "text in, voice out,"
+but most of the development time on this line actually went into one problem: <strong>it mispronounces things, and you can't always hear it</strong>.</p>
+
+<h2>Stage 1: human ears as quality control</h2>
+<p>At first we synthesized the whole script and listened to the whole thing by ear. Characters with more than one reading were the disaster zone: the 行 in 行動 (xíngdòng, "action"; not háng), the 重 in 重新 (chóngxīn, "anew"; not zhòng).
+Even sneakier was tone sandhi: 部隊 (bùduì, "troops") would come out as 不對 (búduì, "wrong"), because when 部 (bù), a fourth tone, comes before another fourth tone, the model shifts its tone as if it were 不 (bù, "not").
+Each one we caught went into a local dictionary of characters with multiple readings. But the dictionary was <strong>manual and after the fact</strong>:
+it was always fixing the last episode's mistakes and could never prevent new words in the next one.</p>
+
+<h2>Stage 2: discovering that "listening" can lie too</h2>
+<p>We tried using speech recognition to check the audio automatically, only to find that whole-sentence transcription "guesses the wrong character back from context." When the model mangled a character,
+the recognition engine would still write the correct character based on the surrounding words, and the report came back all green. The way around it was to stop looking at whole sentences
+and look at <strong>the recognition confidence of each single character</strong>: a mangled character's confidence drops below 0.2, while normal characters sit above 0.9. It's black and white.
+Tone errors don't even show up in confidence scores (names especially), so for those we <strong>measure the pitch contour</strong> directly.
+Which tone a syllable carries can be calculated from the signal; there's no need to rely on the ear.</p>
+
+<h2>Stage 3: closing the loop</h2>
+<svg class="diagram" viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flowchart: the closed quality-control loop for narration">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+<g font-size="16" fill="var(--ink)" text-anchor="middle">
+<rect x="10" y="30" width="150" height="52" rx="8" fill="none" stroke="var(--line)"/><text x="85" y="52">Script</text><text x="85" y="72" class="cap">pause marks · rewrites</text>
+<rect x="200" y="30" width="150" height="52" rx="8" fill="none" stroke="var(--line)"/><text x="275" y="52">Polyphone check</text><text x="275" y="72" class="cap">dictionary · respell</text>
+<rect x="390" y="30" width="150" height="52" rx="8" fill="none" stroke="var(--line)"/><text x="465" y="52">Per-sentence TTS</text><text x="465" y="72" class="cap">3 takes per sentence</text>
+<rect x="390" y="150" width="150" height="52" rx="8" fill="var(--accent)" fill-opacity="0.12" stroke="var(--accent)"/><text x="465" y="172">Auto listen-back</text><text x="465" y="192" class="cap">diff + char confidence</text>
+<rect x="200" y="150" width="150" height="52" rx="8" fill="none" stroke="var(--line)"/><text x="275" y="172">Pick best / redo</text><text x="275" y="192" class="cap">unsure → pitch check</text>
+<rect x="10" y="150" width="150" height="52" rx="8" fill="none" stroke="var(--line)"/><text x="85" y="172">Assemble</text><text x="85" y="192" class="cap">level · EQ · limiting</text>
+<line x1="160" y1="56" x2="196" y2="56" stroke="var(--muted)" marker-end="url(#ar)"/>
+<line x1="350" y1="56" x2="386" y2="56" stroke="var(--muted)" marker-end="url(#ar)"/>
+<line x1="465" y1="82" x2="465" y2="146" stroke="var(--muted)" marker-end="url(#ar)"/>
+<line x1="390" y1="176" x2="354" y2="176" stroke="var(--muted)" marker-end="url(#ar)"/>
+<line x1="200" y1="176" x2="164" y2="176" stroke="var(--muted)" marker-end="url(#ar)"/>
+<path d="M275 150 C275 110 380 110 440 86" fill="none" stroke="var(--muted)" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+<text x="300" y="120" class="cap" text-anchor="middle">misread → re-voice</text>
+<text x="10" y="250" class="cap" text-anchor="start">A human steps in only at the end: the few sentences the machine isn't sure of</text>
+</g></svg>
+
+<p>The process now is a loop. Before synthesis, a pre-check for characters with more than one reading runs; each sentence is synthesized as three candidates; the machine transcribes every candidate back into text,
+compares it with the script character by character, and uses the confidence scores to pick the best one. Sentences that fail the comparison are re-voiced automatically, and when a tone is uncertain we measure the pitch.
+Half a syllable occasionally leaks in at the start of a passage; whether to cut it is also decided by measuring the dip in the waveform.
+Only when everything has passed is the audio assembled, the levels matched and the result handed over.</p>
+
+<h2>What's left for people</h2>
+<p>Listening to the sentences the machine flags as "unsure," and spot-checking the finished video. There's also one rule that was learned the hard way:
+when the channel owner says a certain character is mispronounced, we're not allowed to push back with "the machine measured it as normal." Instead, we voice a few more versions
+and cut a short side-by-side clip for the channel owner to choose from. Instruments are there to support judgment, not to overrule the human ear.</p>
+
+<h2 id="update-1209">12/09 update: a real listen-back log for one episode, with English words checked one by one too</h2>
+<p>What's above is the method. This time we lay out the actual record of one recent episode's full run: what the machine's listen-back check really caught, how it was handled, and the other half beyond Chinese, which is how the pronunciation of English words gets checked.</p>
+
+<h3>English keywords: compared against native English speakers</h3>
+<p>It's not only the Chinese that gets checked. Every English keyword that appears in the narration is checked separately: we find YouTube clips of native English speakers (with Western accents) saying the same word,
+and compare them side by side with the voicing model's version, listening for which syllable carries the stress and whether the vowels and the number of syllables are right.
+Per-character confidence was designed for Chinese and isn't reliable for judging whether an English word sounds natural;
+how real people say it is the most direct answer key. Words that don't match get re-voiced until they match the way native speakers say them.</p>
+
+<h3>Three kinds of problems the per-character confidence report caught</h3>
+<p>For the Chinese part, once synthesis is done the machine transcribes each sentence back, and the per-character confidence report lists the sentences that need re-voicing. They fall roughly into three kinds:</p>
+<ul>
+<li><strong>An extra sound at the start of a sentence</strong>: 到了二〇二一年 ("by 2021") had an extra 安 (ān) in front of it, and 在新竹上班的 ("those who work in Hsinchu") had an extra 而 (ér) in front of it.</li>
+<li><strong>Characters that came out warped</strong>: 計程車 (jìchéngchē, "taxi") was heard as 基層車 (jīcéngchē), 里長 (lǐzhǎng, "village chief") as 離場 (líchǎng, "leave the scene"), 藤末 (Téngmò, the Japanese surname Fujisue) as 藤木 (Téngmù),
+二〇二五 ("2025") as 二〇一五 ("2015"), 零組件 (língzǔjiàn, "components") as 零主件 (língzhǔjiàn), and 京鄉 (Jīngxiāng, as in the Korean newspaper Kyunghyang) as 金香 (jīnxiāng). One character in 清華 (Qīnghuá, Tsing Hua) had very low confidence.</li>
+<li><strong>Extra characters</strong>: at the end, an extra 我 (wǒ, "I") after 感謝你 ("thank you"), and an extra 那 (nà) in front of 新台幣 ("New Taiwan dollars").</li>
+</ul>
+
+<h3>Check the readings first, then decide how to fix</h3>
+<p>The first step wasn't to re-voice straight away, but to check how these words were annotated for pronunciation when they were sent into the voicing model. Every one was annotated correctly. The problem wasn't the dictionary;
+the model was warping them on its own as it read. So the fix was to voice the same sentence several more times and pick, from the candidates, the take that got it right; only when none worked did we go back and phrase it another way.
+This round had 19 sentences to re-voice, run in two groups in the background, with 4 takes per sentence, for about 40 minutes.</p>
+
+<h3>Volume is part of the check too</h3>
+<p>In the last two sentences (sentences 47 and 48), the second half was 4–5 dB quieter than what came before. That doesn't count as a mispronunciation, but it sounds as if the voice suddenly shrinks back.
+The fix was the same: from the re-voiced candidates, pick the take whose volume stays even from start to finish.</p>
+
+<h3>Cut points in the original audio</h3>
+<p>The original-audio clips woven into the program were checked too. The cut points of all 15 clips were re-aligned against the volume curve; a few had originally been cut in the middle of a word.
+In the village chief's interview, the tail of 萬 (wàn, "ten thousand") in 好幾百萬 ("several million") had been clipped short, so the cut was extended to the end of the syllable and redone, restoring the full tail.
+This was fixed on the side, while the re-voicing was running in the background.</p>
+
+<h3>Once it finishes, the machine takes over</h3>
+<p>When the re-voicing finishes, nobody has to call for the next step; the process moves on by itself:</p>
+<ol>
+<li>Pick the take that got it right from the candidates; for the last two sentences, also compare the volume.</li>
+<li>Splice in the original audio, build the sound for the whole video, and make a preview cut first.</li>
+<li>Post it chapter by chapter to "Awaiting your review" on the control panel, and update the 📜 full script at the same time.</li>
+</ol>
+<p>The only point where a person comes in is the last step: opening the panel and listening, one chapter at a time.</p>
+
+<p class="muted">This channel is produced and documented with AI assistance; topic choices, judgments and viewpoints are the channel owner's own.</p>
+
+<nav><a href="index-en.html">Devlog (English)</a><a href="index.html" lang="zh-Hant">開發誌（中文）</a><a href="../index.html">Home</a><a href="https://www.youtube.com/@HowWorldSeesTaiwan">YouTube channel</a></nav>
+</main></body></html>

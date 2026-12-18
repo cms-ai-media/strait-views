@@ -1,0 +1,96 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Toolchain: the models and tools behind one episode | Devlog</title>
+<meta name="description" content="Every open-source model and tool in the production line, in production order: yt-dlp, faster-whisper, F5-TTS, ffmpeg, InfiniteTalk, LTX 2.5, Qwen Image Edit. Which steps actually need a GPU, and which ones moved to rented Runpod cloud GPUs.">
+<link rel="stylesheet" href="../style.css">
+<style>
+.tools{width:100%;border-collapse:collapse;margin:14px 0 22px;font-size:15px}
+.tools th,.tools td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+.tools th{color:var(--muted);font-weight:600;white-space:nowrap}
+.tools td:last-child,.tools th:last-child{white-space:nowrap}
+.wrap{overflow-x:auto}
+</style></head><body><main>
+<p class="muted">Devlog · 2026-11-11 · Appendix: Toolchain (updated 2026-11-17: host videos moved to rented cloud GPUs) · <a href="2026-11-11-toolchain.html" lang="zh-Hant">中文版</a></p>
+<h1>Toolchain: the models and tools behind one episode</h1>
+
+<p>The posts in the series tell how the production line grew. This one does just one thing:
+<strong>list every tool we use, in production order</strong>, and mark which steps really need a GPU.
+The whole line originally ran on a single desktop with a 12 GB graphics card;
+<strong>since 2026-11-16, the digital host's video has been sent to rented cloud GPUs (Runpod)</strong>,
+and the local machine only does the host's reference stills and the narration.
+Apart from the language model used for writing, the YouTube interfaces and the host videos, everything runs locally.</p>
+
+<h2>1. Used in every episode</h2>
+<div class="wrap"><table class="tools">
+<tr><th>Step</th><th>Tool / model</th><th>What it does</th><th>GPU</th></tr>
+<tr><td>Fetching sources</td><td>yt-dlp</td><td>Downloads source videos, captions and comments</td><td>None</td></tr>
+<tr><td>Transcribing sources</td><td>faster-whisper (medium)</td><td>Transcribes sources that have no captions and gets word-level timing for the original audio</td><td>Light</td></tr>
+<tr><td>Choosing clips, writing</td><td>Claude</td><td>Picks the original-audio clips; writes the narration, opening and closing</td><td>None (cloud)</td></tr>
+<tr><td>Pronunciation pre-check</td><td>pypinyin, OpenCC, our own dictionary of characters with multiple readings</td><td>Flags characters likely to be mispronounced before voicing</td><td>None</td></tr>
+<tr><td>Voicing</td><td>F5-TTS</td><td>Synthesizes sentence by sentence from a reference voice, several candidates per sentence</td><td>Medium</td></tr>
+<tr><td>Listen-back and fixes</td><td>faster-whisper</td><td>Transcribes the voiced audio back and compares it word by word, checking the recognition confidence of each character</td><td>Light</td></tr>
+<tr><td>Tone measurement</td><td>Our own pitch measurement</td><td>For tones that transcription can't judge (names, tone sandhi), measures the pitch contour directly</td><td>None</td></tr>
+<tr><td>Finding visuals</td><td>Public-domain and CC-licensed libraries, Pexels</td><td>Only public domain, CC0, CC BY and royalty-free material</td><td>None</td></tr>
+<tr><td>Layouts and thumbnails</td><td>Pillow, rembg</td><td>Draws layouts, title cards, the comments sidebar and thumbnail cards; removes backgrounds</td><td>None</td></tr>
+<tr><td>Speaker cropping</td><td>OpenCV</td><td>Centers the face and picks frames where the eyes are open</td><td>None</td></tr>
+<tr><td>Compositing</td><td>ffmpeg</td><td>Cutting, overlays, subtitles, music mixing, loudness</td><td>Barely</td></tr>
+<tr><td>Dashboard layout</td><td>Pillow + ffmpeg</td><td>Lays the episode out as a "situation room"-style multi-panel screen</td><td>Barely</td></tr>
+<tr><td>Sync check</td><td>faster-whisper</td><td>Before release, measures whether subtitles and audio line up</td><td>Light</td></tr>
+<tr><td>Upload and scheduling</td><td>YouTube Data API</td><td>Uploads as private, writes the description, sets the thumbnail, schedules</td><td>None</td></tr>
+<tr><td>Control panel</td><td>Web panel + small database</td><td>Script review, approvals, previews, progress (works on a tablet)</td><td>None</td></tr>
+</table></div>
+
+<h2>2. The digital host (a newer stage)</h2>
+<p>The host who appears now and then for a few seconds is an original AI-generated character, always labeled on screen as an "AI-generated host".
+It only replaces the picture: the narration, music and original audio stay untouched, and the audio used for lip-sync is cut straight from the finished video.</p>
+<div class="wrap"><table class="tools">
+<tr><th>Step</th><th>Tool / model</th><th>What it does</th><th>GPU</th></tr>
+<tr><td>Character reference still</td><td>Qwen Image Edit (ComfyUI)</td><td>Settles the character's face, clothes and seasonal setting; extends the image to 16:9</td><td>Heavy (local)</td></tr>
+<tr><td>Window light and skin</td><td>Our own lighting tool (OpenCV)</td><td>Lit and shadow sides from the side window, skin texture, without asking a model to redraw the whole image</td><td>None</td></tr>
+<tr><td>Talking</td><td>InfiniteTalk (built on Wan 2.1, ComfyUI)</td><td>Reference still + those few seconds of narration → a lip-synced talking clip</td><td>Heaviest (cloud)</td></tr>
+<tr><td>Non-talking moves</td><td>LTX 2.5</td><td>Walking in, walking out, looking out the window, flipping through notes; one motion library per season, reused</td><td>Heavy (cloud)</td></tr>
+<tr><td>Background</td><td>Pillow + ffmpeg</td><td>Shallow depth of field on the background, dimmed lighting</td><td>None</td></tr>
+<tr><td>Renting cloud machines</td><td>Runpod (Community RTX 5090, by the hour)</td><td>Spin up, install ComfyUI and the models, run the whole batch, delete the machine</td><td>Cloud</td></tr>
+<tr><td>Queueing and watchdogs</td><td>Small programs of our own</td><td>Locally: wait until the GPU is free before starting. In the cloud: wait for a 5090 to be in stock before spinning up, and delete the machine automatically after 30 idle minutes</td><td>—</td></tr>
+<tr><td>Machine checks</td><td>InsightFace + OpenCV</td><td>Measure whether the face still looks like the character, whether the head has grown, whether clip ends join up, and how many milliseconds the lip-sync is off</td><td>None</td></tr>
+<tr><td>Into the final cut</td><td>ffmpeg</td><td>Opening, the start of each segment, a corner at the end, the exit</td><td>Barely</td></tr>
+</table></div>
+
+<h2>3. Where the GPU is actually busy</h2>
+<p>Only once everything was listed did the picture become clear: <strong>just three tools really eat GPU</strong>—InfiniteTalk, LTX 2.5 and Qwen Image Edit, all of them in the digital-host stage.
+Talking clips are the most expensive: locally, one second of video takes about a hundred seconds to compute, which is why the host appears in only a few spots per episode, for a few seconds each time.
+Reference stills and motion clips are made once and reused in every episode; only the talking clips need fresh computation each time.</p>
+<p>Conversely, everyday voicing, listen-back checks and compositing need very little GPU. For most of an episode the GPU sits idle,
+which is why the same machine can run on a schedule that "finds a gap and does the work by itself."</p>
+<p><strong>Since 2026-11-16, the two heaviest of the three (InfiniteTalk, LTX 2.5) have moved to the cloud</strong>; the local card is left with the reference stills and the voicing.
+On a cloud RTX 5090, one second of talking video takes about 31 seconds to compute, and each motion clip one to two minutes.</p>
+
+<h2>4. Cloud GPUs: two ways to pay</h2>
+<p>Runpod offers two ways to use it, and we have used both:</p>
+<div class="wrap"><table class="tools">
+<tr><th>Mode</th><th>How it's billed</th><th>What we used it for</th><th>Actual cost</th></tr>
+<tr><td>Pod (rent a whole machine)</td><td>Community RTX 5090 at $0.69 an hour</td><td>Digital host: talking clips and the motion library</td><td>About $0.6–1.8<br>per episode for the host</td></tr>
+<tr><td>Public Endpoint (call a hosted model)</td><td>Per generation: Wan 2.2 at $0.30 per 5-second clip; Seedance 2.5 at $0.36 per second</td><td>Trial nature scenery: 24 clips, about 2 minutes</td><td>$9.06<br>in one afternoon</td></tr>
+</table></div>
+<p>The channel owner's conclusion: renting machines for the host is an affordable cost, while making nature scenery with pay-per-generation models turned out to be the expensive part.
+Scenery now goes back to real footage first; when AI generation is truly needed, we estimate the cost before doing it. The full accounts are in
+<a href="2026-11-17-cloud-gpu-en.html">(9) Renting cloud GPUs</a>.</p>
+
+<h2>5. What runs the process behind the scenes</h2>
+<ul>
+<li>Schedules: the information sentinel every morning, dispatch every hour, and a small watcher every ten minutes that picks up button presses from the control panel.</li>
+<li>GPU checks and sleep prevention: check whether the GPU is free before starting, and keep the computer from going to sleep while work is running.</li>
+</ul>
+
+<h2>6. Tried but not kept</h2>
+<ul>
+<li>CosyVoice: went through blind tests and audio fixes; the channel owner didn't like how it sounded, so narration went back to F5-TTS.</li>
+<li>IndexTTS2: tried and rejected.</li>
+<li>Pay-per-generation video models (Wan 2.2, Seedance 2.5) for nature scenery: the footage was usable, but one afternoon cost $9.06,
+more than renting a machine for the host. Not banned, but no longer the default.</li>
+</ul>
+<p>The standard for switching models has always been the same: <strong>the human ear decides</strong>. However good the measurements look, if the channel owner doesn't enjoy listening to it, we don't use it.</p>
+
+<p class="muted">This channel is produced and documented with AI assistance; topic choices, judgments and viewpoints are the channel owner's own.</p>
+
+<nav><a href="index-en.html">Devlog (English)</a><a href="index.html" lang="zh-Hant">開發誌（中文）</a><a href="../index.html">Home</a><a href="https://www.youtube.com/@HowWorldSeesTaiwan">YouTube channel</a></nav>
+</main></body></html>

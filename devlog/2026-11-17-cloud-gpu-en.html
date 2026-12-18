@@ -1,0 +1,136 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Renting cloud GPUs: a whole machine by the hour, or pay per generation? | Devlog</title>
+<meta name="description" content="The real accounts of moving our digital host to Runpod cloud GPUs: a Community RTX 5090 at $0.69 an hour, about $0.6–1.8 per episode for the host; compared with pay-per-generation Public Endpoints running Wan 2.2 for nature scenery, $9.06 in one afternoon. Update 11/21: the first 7-minute program with the host present from start to finish, $2.58 in cloud costs, with the full episode accounts.">
+<link rel="stylesheet" href="../style.css">
+<style>
+.tools{width:100%;border-collapse:collapse;margin:14px 0 22px;font-size:15px}
+.tools th,.tools td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+.tools th{color:var(--muted);font-weight:600;white-space:nowrap}
+.tools td.n,.tools th.n{text-align:right;white-space:nowrap}
+.wrap{overflow-x:auto}
+</style></head><body><main>
+<p class="muted">Devlog · 2026-11-17 (<a href="#update-1121">Update 11/21: an episode with the host present throughout, full accounts</a>) · Series (9) Cloud GPUs · <a href="2026-11-17-cloud-gpu.html" lang="zh-Hant">中文版</a></p>
+<h1>Renting cloud GPUs: a whole machine by the hour, or pay per generation?</h1>
+
+<p>The digital host has always been the most GPU-hungry stage of the whole production line: on our local 12 GB card, one second of talking video takes about a hundred seconds to compute,
+and it has to share that card with voicing. On 2026-11-15 we moved the host to the cloud for the first time, and by the next day the division of labor was settled:
+<strong>all host video is made in the cloud; the local machine only does the reference stills and the narration</strong>.</p>
+<p>In the cloud we use Runpod. It offers two ways to pay, and over those two days we happened to use both. Put the bills side by side and the difference is plain.</p>
+
+<h2>Our mode: renting a whole machine by the hour</h2>
+<p>The first is called a <strong>Pod</strong>: you rent an entire GPU machine by the hour, install the software yourself, run it yourself, and delete the machine when you're done.
+You pay only while it's on. We chose the <strong>RTX 5090 on Community Cloud</strong> (32 GB of video memory),
+at <strong>$0.69 an hour</strong>. The same card costs $1.39 on Secure Cloud, which we don't use;
+when no 5090 is available, we consider a 4090 and then an H100, in that order.</p>
+<p>Speed: on our first trial run, an H100 rendered the same talking clip about four times faster than the local machine, and the picture was almost identical.
+After switching to the 5090, one second of talking video takes about 31 seconds; each non-talking motion clip takes one to two minutes, versus about four minutes locally.</p>
+<p>This mode has its own hassles:</p>
+<ul>
+<li><strong>Reinstall on every boot.</strong> Community machines can't mount a persistent disk, so every new machine has to reinstall ComfyUI
+and download about 40 GB of models again. From boot to ready takes roughly 25–30 minutes.</li>
+<li><strong>5090s are often out of stock.</strong> Even when one shows up, it is often gone within seconds. We wrote a small program that waits in the background and spins up a machine the moment one is available.</li>
+<li><strong>It won't stop by itself.</strong> Every machine gets an "idle watchdog": if the GPU sits idle for more than 30 minutes, the machine deletes itself, so a forgotten machine never keeps billing.</li>
+<li><strong>Every machine goes into the books.</strong> After a machine is deleted we record its bill, then split it across episodes by the time each one actually used; the control panel shows how much each episode was charged.</li>
+</ul>
+
+<h2>The actual accounts: three machines, about eight hours</h2>
+<div class="wrap"><table class="tools">
+<tr><th>Machine</th><th class="n">Uptime</th><th class="n">Cost</th><th>What it did</th></tr>
+<tr><td>H100 (trial)</td><td class="n">18 min</td><td class="n">$0.79</td><td>First run in the cloud, compared against local renders</td></tr>
+<tr><td>RTX 5090 Community</td><td class="n">3 h 33 min</td><td class="n">$2.50</td><td>35 talking clips for two episodes, plus a library of 20 non-talking moves</td></tr>
+<tr><td>RTX 5090 Community</td><td class="n">4 h 30 min</td><td class="n">$3.16</td><td>14 talking clips for one episode (run again for a new character look), plus 37 motion and test clips for the autumn look</td></tr>
+<tr><td><strong>Total</strong></td><td class="n">about 8 h 20 min</td><td class="n"><strong>about $6.5</strong></td><td>Includes installation at boot, waiting and idle time</td></tr>
+</table></div>
+
+<p>Split across episodes (boot and idle time apportioned by each episode's share of the work):</p>
+<div class="wrap"><table class="tools">
+<tr><th>Episode</th><th class="n">Talking clips</th><th class="n">Share of cost</th></tr>
+<tr><td>Special edition A</td><td class="n">23</td><td class="n">$1.48</td></tr>
+<tr><td>One regular episode</td><td class="n">12</td><td class="n">$0.63</td></tr>
+<tr><td>Special edition B (switched to the autumn look midway, so it ran twice)</td><td class="n">14</td><td class="n">$1.80</td></tr>
+</table></div>
+<p><strong>The host costs about $0.6–1.8 per episode</strong>, a little over a dollar on average. The non-talking motion library (walking in, walking out, looking out the window, flipping through notes…)
+is an asset made once and reused for months, so it isn't counted per episode: the first set cost about $0.4, the autumn set about $1.4.</p>
+
+<h2>The other mode: Public Endpoints, pay per generation</h2>
+<p>The second is called a <strong>Public Endpoint</strong>: Runpod hosts popular models, you call them directly, and you pay for each generation.
+No booting, no installing, no waiting for stock. Much more convenient.</p>
+<p>On the afternoon of 11/15, the same account was used to make some nature scenery for another program: we took photos shot on location (a forest trail, a stream with a wooden bridge, moss, ferns)
+and had the models turn them into moving shots. Here is the bill:</p>
+<div class="wrap"><table class="tools">
+<tr><th>Model</th><th>Unit price</th><th class="n">Clips</th><th class="n">Cost</th></tr>
+<tr><td>Wan 2.2 image-to-video 720p</td><td>$0.30 per 5-second clip</td><td class="n">23</td><td class="n">$6.90</td></tr>
+<tr><td>Seedance 2.5 image-to-video 720p</td><td>$0.36 per second</td><td class="n">1 (6 s)</td><td class="n">$2.16</td></tr>
+<tr><td><strong>Total</strong></td><td></td><td class="n">24 clips, about 2 min</td><td class="n"><strong>$9.06</strong></td></tr>
+</table></div>
+<p>Of those 24 clips, there were really only 13 different scenes: the first batch moved too little, so 10 of them were redone with prompts asking for "stronger motion",
+and every redo is paid for again. The Seedance clip came with its own forest ambience and looked good, but one 6-second clip cost as much as seven Wan clips.</p>
+
+<h2>The channel owner's conclusion: the host is affordable; nature scenery is the expensive part</h2>
+<p>Put the two bills side by side: <strong>one afternoon and about two minutes of scenery cost $9.06;
+three machines running for over eight hours, producing the host for three episodes plus two motion libraries, cost about $6.5 in total.</strong></p>
+<p>The conclusion the channel owner drew from the bills: renting machines on Runpod for the digital host is a cost we can carry;
+it was using Seedance or Wan for nature scenery that cost a lot.</p>
+<p>The reason is the billing model. Renting a machine is billed by the hour: once it's up, one more clip only adds a minute or two of cost, and so does a redo.
+Pay per generation charges for every clip and every redo, and AI video so often needs several redos before it's right.</p>
+<p>So the rules now are:</p>
+<ul>
+<li><strong>The host</strong> (talking and non-talking shots) keeps running on rented machines.</li>
+<li><strong>Nature scenery uses real footage first</strong>: royalty-free libraries, public-domain video, the channel owner's own photos.
+Only when nothing suitable exists and the shot really matters do we use AI generation.</li>
+<li>Before using a pay-per-generation model, estimate "cost per clip × number of clips (including redos)", and start only after the channel owner says yes.</li>
+</ul>
+<p>Public Endpoints aren't bad, either: when you need only a few clips, need a model you can't set up yourself, or can't get a machine, they are the easiest choice.
+Each mode has its uses; the difference is that when you make a big batch, the bills look very different.</p>
+
+<h2 id="update-1121">Update 11/21: the first program with the host there from start to finish, full episode accounts</h2>
+<p>On 11/19 we made a 7-minute special edition (an interview piece, to be released in mid-December). For the first time, <strong>the host stays on screen almost from the opening to the very end</strong>:
+a small frame opens in the top-right corner of the opening title card, and he walks in and sits down. In the body, he speaks on screen wherever the narration is: key lines in the center, the rest in a corner, while the main picture keeps showing the news footage.
+During the stretches where the foreign interviewee speaks, he listens in a side panel and gets on with his own business, using 18 non-talking moves that never repeat within the episode. At the end he stands up and leaves, a cat jumps onto the chair, and the lights go down.</p>
+<p>This time the channel owner asked for three times the usual "reading share" for the host: time on screen, not speaking speed. In earlier special editions, the host was on screen reading for 82–160 seconds; in this one, about 280 seconds, which means he is there for the entire narration.</p>
+<div class="wrap"><table class="tools">
+<tr><th>This episode</th><th>Figures</th></tr>
+<tr><td>Running time</td><td>7 min 05 s</td></tr>
+<tr><td>Host on screen</td><td><strong>about 6 min 40 s (about 94%)</strong></td></tr>
+<tr><td>Host speaking</td><td>44 clips, 307 seconds in all (16 in the center, 28 in a corner)</td></tr>
+<tr><td>Non-talking moves</td><td>18, none repeated within the episode</td></tr>
+<tr><td>From request form to final cut</td><td>Same day (work started at 10 a.m.; final cut at 6:40 p.m.)</td></tr>
+</table></div>
+
+<h3>What it cost: the full episode accounts</h3>
+<div class="wrap"><table class="tools">
+<tr><th>Item</th><th>What it did</th><th>Cost</th></tr>
+<tr><td>Cloud GPU (Community RTX 5090)</td><td>3 h 39 min: 44 talking clips of the host</td><td><strong>$2.58</strong><br><span class="muted">GPU $2.52 + disk $0.06</span></td></tr>
+<tr><td>Local machine (12 GB GPU)</td><td>Voicing, subtitles, compositing, lip-sync checks</td><td>Electricity only</td></tr>
+<tr><td>AI conversation</td><td>Two days, 1,099 conversation turns; about 57 million "effective tokens" (a rough conversion, not a bill)</td><td>Monthly plan (not billed by usage)</td></tr>
+<tr><td>Channel owner</td><td>21 messages + 15 reviews in the control panel (request form, script, voice, music, picture, full cut, thumbnail, title, date, two Shorts)</td><td>—</td></tr>
+</table></div>
+<p><strong>A 7-minute program with the host present throughout cost $2.58 in actual money paid out.</strong> That's higher than the estimate above of "$0.6–1.8 per episode",
+because the host spoke several times as much; worked out, the host costs about $0.5 per minute of speaking (including boot and idle time).</p>
+<p>The channel owner also typed less in the conversation: for the previous special edition with the cloud host, the channel owner gave 47 instructions in the conversation; for this one, 21. Everything else was pressing "Approve" or "Needs changes", or picking options in the control panel.
+For the whole channel's input set against its views, see <a href="2026-11-21-input-vs-return-en.html">(12) Input vs. return</a>.</p>
+
+<h3>Looking back: where we can still save</h3>
+<ul>
+<li><strong>30 minutes of installation at boot.</strong> This particular machine was very slow at downloading packages, which took up a seventh of the 3 h 39 min.</li>
+<li><strong>The first two hours: one clip at a time.</strong> After the cloud finished a clip, it waited for the local machine to download and check it before the next one was sent, and the channel owner saw the GPU averaging only 17% utilization.
+We switched to queuing the remaining 14 clips in the cloud all at once, with the local machine pulling results every 3 minutes; all of them were back within 40 minutes. Next time, everything gets queued as one batch from the start.</li>
+<li><strong>The idle auto-delete fired for real for the first time.</strong> After 30 minutes with nothing to do, the machine deleted itself. Nobody had to keep an eye on it and shut it down.</li>
+<li><strong>The bill takes a day to arrive in full.</strong> On the night the machine was deleted, only $2.00 showed up; the next day it was topped up to $2.58. We log an estimate from the hours first, then replace it with the real figure once it posts.</li>
+<li><strong>Review caught a pitfall in the control panel.</strong> When "Final OK" was pressed in the publishing area, the title was overwritten by a stale value on the page, and the video was uploaded as private under the old title. It was corrected the same day and the panel was fixed: any field nobody has edited now always follows the latest data.</li>
+</ul>
+
+<h2>What the cloud opened up: seasonal looks</h2>
+<p>Once compute was no longer bottlenecked by that one local card, the host could be made in finer detail. We started making <strong>seasonal looks</strong> for the host:
+the same study with a big window, where the view outside and the clothes change with the seasons, and the hair slowly thins over the year.
+Each season gets one set of reference stills, from which the talking clips and a full set of non-talking moves are derived. The autumn set is already in programs about to air.
+For how the character's details were built up step by step, see <a href="2026-11-17-host-detail-en.html">(10) Character detail</a>.</p>
+
+<p>For the complete list of tools, see <a href="2026-11-11-toolchain-en.html">Appendix: Toolchain</a>;
+for how the host itself is made, see <a href="2026-11-14-digital-host-en.html">(7) The digital host</a>.</p>
+
+<p class="muted">This channel is produced and documented with AI assistance; topic choices, judgments and viewpoints are the channel owner's own. The host on screen is an original AI-generated character.
+Prices in this post are Runpod's list prices and actual bills as of November 2026, and may change.</p>
+
+<nav><a href="index-en.html">Devlog (English)</a><a href="index.html" lang="zh-Hant">開發誌（中文）</a><a href="../index.html">Home</a><a href="https://www.youtube.com/@HowWorldSeesTaiwan">YouTube channel</a></nav>
+</main></body></html>

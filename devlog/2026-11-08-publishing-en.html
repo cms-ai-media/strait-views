@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Publishing end to end: thumbnails, scheduling, copy and promo Shorts | Devlog</title>
+<meta name="description" content="The last mile after the final cut: the thumbnail format, A/B titles, the description, the scheduling calendar, uploading straight to YouTube through the API, and how promo Shorts tie in.">
+<link rel="stylesheet" href="../style.css"></head><body><main>
+<p class="muted">Devlog · 2026-11-08 · Series (5) Publishing · <a href="2026-11-08-publishing.html" lang="zh-Hant">中文版</a></p>
+<h1>Publishing end to end: thumbnails, scheduling, copy and promo Shorts</h1>
+
+<p>A finished video is still only half done. Thumbnail, title, description, schedule, promo Shorts—in the early days this "getting it ready to publish" was the most fragmented manual work of all:
+going off to another tool to make each episode's thumbnail, filling in YouTube Studio by hand, rewriting the description every time. Now this link has become the most thoroughly automated part of the whole chain.</p>
+
+<svg class="diagram" viewBox="0 0 700 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram of the publishing flow">
+<defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+<g font-size="16" fill="var(--ink)" text-anchor="middle">
+<rect x="10" y="80" width="120" height="52" rx="8" fill="none" stroke="var(--line)"/><text x="70" y="102">Cut approved</text><text x="70" y="122" class="cap">human</text>
+<rect x="170" y="14" width="160" height="52" rx="8" fill="none" stroke="var(--line)"/><text x="250" y="36">Thumbnail (fixed)</text><text x="250" y="56" class="cap">candidates to pick</text>
+<rect x="170" y="80" width="160" height="52" rx="8" fill="none" stroke="var(--line)"/><text x="250" y="102">A/B titles + copy</text><text x="250" y="122" class="cap">chapters, sources, rights</text>
+<rect x="170" y="146" width="160" height="52" rx="8" fill="none" stroke="var(--line)"/><text x="250" y="168">Promo Shorts</text><text x="250" y="188" class="cap">vertical, links back</text>
+<rect x="370" y="80" width="140" height="52" rx="8" fill="var(--accent)" fill-opacity="0.12" stroke="var(--accent)"/><text x="440" y="102">API upload</text><text x="440" y="122" class="cap">private, thumb, time</text>
+<rect x="550" y="80" width="120" height="52" rx="8" fill="none" stroke="var(--line)"/><text x="610" y="102">Calendar</text><text x="610" y="122" class="cap">all at a glance</text>
+<line x1="130" y1="106" x2="166" y2="106" stroke="var(--muted)" marker-end="url(#ar2)"/>
+<line x1="330" y1="40" x2="380" y2="76" stroke="var(--muted)" marker-end="url(#ar2)"/>
+<line x1="330" y1="106" x2="366" y2="106" stroke="var(--muted)" marker-end="url(#ar2)"/>
+<line x1="330" y1="172" x2="380" y2="136" stroke="var(--muted)" marker-end="url(#ar2)"/>
+<line x1="510" y1="106" x2="546" y2="106" stroke="var(--muted)" marker-end="url(#ar2)"/>
+<text x="350" y="236" class="cap">3 human clicks: pick a thumbnail, schedule after the copyright check, link any Shorts back</text>
+</g></svg>
+
+<h2>Thumbnails: from outsourcing to a tool to a format of our own</h2>
+<p>Early on, each episode's thumbnail was "invented" from scratch in an outside AI tool, and the style drifted all over the place. Now the system makes thumbnails itself,
+and they have evolved into a <strong>fixed format</strong>: where each piece of text goes is set, and only the right-hand panel changes—it shows the episode's
+"people in action" (military drills, warships, a negotiating table, rather than a talking head). Candidate images go up on the control panel,
+and the channel owner taps one on the tablet to settle it, and often gives a creative direction directly, which the system then follows.
+As a principle, we <strong>use less purely AI-generated imagery and more real photos, cut out and recomposed</strong>—when the people are real,
+there's no need for an "AI-synthesized likeness" label; for the episodes that really do use a synthesized likeness, a synthetic-content disclosure is added automatically at upload.</p>
+
+<h2>Copy: the title and the thumbnail are a pair</h2>
+<p>Titles are generated automatically in two sets for A/B testing, with one iron rule: <strong>each title begins by copying, word for word, the big text on its paired thumbnail</strong>,
+and only then adds long-tail search terms—the thumbnail and title a viewer sees on the home page must say the same thing. The description is fully automatic:
+chapter timestamps, the source and link for every segment, credits for quoted footage, a statement that the video was made with AI assistance—nothing left out.
+It's both an account owed to our viewers and self-protection on copyright.</p>
+
+<h2>Scheduling: one calendar for the whole picture</h2>
+<p>From the start, the channel has run on "calendar thinking": one regular episode a week, and a single schedule on the control panel
+that shows all three states at a glance—<strong>already aired, uploaded and scheduled but not yet public, and still in production</strong>.
+The upload itself goes through the YouTube API: once the final cut is approved, it's uploaded automatically as a private video, the thumbnail is attached, and the publish time is set;
+a human does just two things—glance at the copyright check in YouTube Studio, then go back to the panel and press "Schedule." Rescheduling is also done on the panel, and the system syncs it to YouTube.</p>
+
+<h2>Promo Shorts are part of the schedule too</h2>
+<p>For episodes with planned promo Shorts, the system sends reminders and has a dedicated unit for making vertical Shorts (source footage cropped to fill the frame, big text, few words).
+The Shorts are scheduled to go live after the main episode, and in YouTube Studio each one is "linked back" to it—a Short is an entry point that sends viewers to the episode, not a standalone work.</p>
+
+<p>The lesson from publishing is simple: it's the <strong>most formulaic, least creative</strong> part of the whole production line,
+which is exactly why it should be the first to be automated. Free people from filling in forms, and they have the energy left for the things that truly need human judgment.</p>
+
+<p class="muted">This channel is produced and documented with AI assistance; topic choices, judgments and viewpoints are the channel owner's own.</p>
+
+<nav><a href="index-en.html">Devlog (English)</a><a href="index.html" lang="zh-Hant">開發誌（中文）</a><a href="../index.html">Home</a><a href="https://www.youtube.com/@HowWorldSeesTaiwan">YouTube channel</a></nav>
+</main></body></html>

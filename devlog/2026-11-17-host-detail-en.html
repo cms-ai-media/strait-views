@@ -1,0 +1,206 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Character detail: from the news desk into a home study | Devlog</title>
+<meta name="description" content="How the channel's AI host became more lifelike, version by version: the skin and gray hair a sixty-year-old should have, light coming in through a side window, one study through all four seasons, hair slowly thinning with the seasons, and how a whole set of motions grows from a single reference still, failures included. Update 11/21: six generations in ten days. Why the host changes almost every episode, how we manage it, generations one to six side by side, and the female host in the works.">
+<link rel="stylesheet" href="../style.css">
+<style>
+figure{margin:18px 0}
+figure img,figure video{display:block;width:100%;height:auto;border-radius:6px;border:1px solid var(--line);background:var(--bg)}
+figcaption{font-size:14px;color:var(--muted);margin-top:6px;line-height:1.5}
+.g2,.g3,.g4{display:grid;gap:8px;margin:18px 0}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:1fr 1fr}
+.g2 figure,.g3 figure,.g4 figure{margin:0}
+.g3 figcaption,.g4 figcaption{text-align:center}
+@media (max-width:520px){.g2.stack{grid-template-columns:1fr}}
+.tools{width:100%;border-collapse:collapse;margin:14px 0 22px;font-size:15px}
+.tools th,.tools td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+.tools th{color:var(--muted);font-weight:600}
+.wrap{overflow-x:auto}
+</style></head><body><main>
+<p class="muted">Devlog · 2026-11-17 (<a href="#update-1121">Update 11/21: a new generation almost every episode, generations one to six compared, and a female host</a>) · Series (10) Character detail · <a href="2026-11-17-host-detail.html" lang="zh-Hant">中文版</a></p>
+<h1>Character detail: from the news desk into a home study</h1>
+
+<p>The program's host is an original AI-generated character. The channel owner took one look at his first version and named the problem in a single line:
+<strong>"A very typical TV anchor."</strong> Suit, desk lamp, two monitors. Good-looking, but not like a real person.</p>
+<p>This post records how he became more lifelike, one version at a time. Half the credit for getting this far goes to
+<a href="2026-11-17-cloud-gpu-en.html">(9) Renting cloud GPUs</a>: once computing power was no longer stuck on the one card in our local machine,
+we could afford fine-grained work like "a full character set for every season."</p>
+
+<figure class="g2 stack">
+<figure><img src="img/host-v3-studio.jpg" width="1200" height="660" alt="Version 3 of the host: dark study, suit, desk lamp and two monitors"><figcaption>Version 3: dark study, suit, desk lamp, two monitors.</figcaption></figure>
+<figure><img src="img/host-v4-autumn.jpg" width="1200" height="660" alt="Version 4 autumn host: a study with a large window, red maples outside, wearing a dark green sweater"><figcaption>Version 4 (autumn): big window, red maples, a sweater, as if he were in his own home.</figcaption></figure>
+</figure>
+
+<h2>Lesson one: real people aren't "pretty"; they show their years</h2>
+<p>After the host's first full appearance in an episode, the channel owner wrote six notes. The first was that <strong>the skin was too perfect</strong>, like a skincare ad.
+The causes turned out to be very concrete: the reference still was made in fast mode (four steps), which already gives a smoothed-skin look; in the video the face is only a hundred-odd pixels wide,
+and the video model smooths away the detail once more.</p>
+<p>From then on, we wrote "looking real" down as a spec to follow before making anything, rather than a checklist for patching things up afterward:</p>
+<ul>
+<li><strong>Skin</strong>: the pores, wrinkles, under-eye bags and a few faint age spots someone around sixty should have; no whitening, no smoothing, no makeup.</li>
+<li><strong>Brightness may only go down, never up</strong>: we measure the brightness of the cheeks in every version, and it can't be brighter than the version before.</li>
+<li><strong>Hair</strong> graying, possibly a little thin on top; <strong>hands</strong> with visible veins and creased knuckles.</li>
+<li><strong>Head-to-body proportion</strong>: the first version's head was a bit large; the second version shrank the head by 7%.</li>
+<li><strong>Measure before showing anyone</strong>: skin texture, skin-tone brightness, the share of gray hair, and whether it's the same face as the previous version are all measured by machine first; only what passes goes to the channel owner.</li>
+</ul>
+<p>One more rule: the photos of real people the channel owner brings in to compare skin texture and gray hair are only for "looking at." They are <strong>never fed into the model as a face reference</strong>.</p>
+
+<h2>Light comes in through the window</h2>
+<p>The biggest change in version 4 was the setting: from a small studio to a study with a big window. The channel owner's idea was that
+<strong>with daylight from outside, a person gets a lit side and a shadow side, the texture of the skin shows more, and there can be spots</strong>. The flat light of a studio washes all of that out.</p>
+<p>We hit a pitfall along the way: asking the generative model to "relight the whole image" gave oversaturated colors and a face covered in speckles.
+So we switched to a lighting tool of our own: with the bridge of the nose as the dividing line, the half of the face toward the window is brightened and has skin texture added back, and the other half is darkened;
+shadows lean warm, highlights lean cool. <strong>The face isn't redrawn.</strong> The features stay exactly as they were; we only add the light.</p>
+<figure class="g2">
+<figure><img src="img/host-light-flat.jpg" width="640" height="735" loading="lazy" alt="Close-up of the host's face in flat frontal light"><figcaption>Original: flat frontal light.</figcaption></figure>
+<figure><img src="img/host-light-window.jpg" width="640" height="735" loading="lazy" alt="The same face with window light added from the back left, one side lit and one side dark"><figcaption>With window light from the back left: one side lit, the other in shadow, and the wrinkles and skin texture come out with it.</figcaption></figure>
+</figure>
+
+<h2>A year in the same study</h2>
+<p>With a window came the seasons. We drew up a full year's calendar for the same study: the view outside the window, the clothes he wears, and what sits on the desk and the mantelpiece change with it;
+everything else stays put.</p>
+<div class="g4">
+<figure><img src="img/host-season-autumn.jpg" width="800" height="440" loading="lazy" alt="Autumn: red maples, dark green sweater"><figcaption>Autumn: red maples, dark green sweater</figcaption></figure>
+<figure><img src="img/host-season-thanksgiving.jpg" width="800" height="440" loading="lazy" alt="Thanksgiving: overcast sky and the last leaves, rust-brown sweater, pumpkins and persimmons"><figcaption>Thanksgiving: pumpkins, persimmons</figcaption></figure>
+<figure><img src="img/host-season-christmas.jpg" width="800" height="440" loading="lazy" alt="Christmas: bare trees, burgundy turtleneck, a small Christmas tree, a fire in the fireplace"><figcaption>Christmas: a small, understated tree</figcaption></figure>
+<figure><img src="img/host-season-lunarny.jpg" width="800" height="440" loading="lazy" alt="Lunar New Year: plum blossoms, navy turtleneck, a New Year kumquat tree and red lanterns"><figcaption>New Year: plum blossoms, kumquats, red lanterns</figcaption></figure>
+<figure><img src="img/host-season-spring.jpg" width="800" height="440" loading="lazy" alt="Spring: a tree in white blossom, oatmeal cardigan"><figcaption>Spring: white blossoms, cardigan</figcaption></figure>
+<figure><img src="img/host-season-summer.jpg" width="800" height="440" loading="lazy" alt="Summer: big trees in deep green, light green short-sleeved shirt"><figcaption>Summer: deep green, short sleeves</figcaption></figure>
+</div>
+<p>A few details:</p>
+<ul>
+<li><strong>The trees outside the window are real.</strong> The spring and summer window views use trees the channel owner photographed. Window views a model paints from a text description alone come out oversaturated, like oil paintings;
+give it a real photo as a reference and the result is far more natural. The photos are first cropped down to nothing but tree and sky. Houses, house numbers, cars and passers-by are all left out,
+so viewers can't tell from the window where this is.</li>
+<li><strong>Holidays stay low-key.</strong> The Christmas tree is small and plain, and the New Year lanterns are plain too, with nothing printed on them. It should feel like a real home, not a show home.</li>
+<li><strong>No text anywhere in the frame.</strong> When AI writes Chinese it turns into gibberish; if we want spring couplets or a 福 (fú, "good fortune") sign, we'll composite real lettering on later.</li>
+</ul>
+
+<h2>Hair ages</h2>
+<p>People change over a year, so the hair got a schedule too: autumn and Thanksgiving as it is now, gradually thinning from Christmas on, thinnest in spring, cut short in summer.
+We made a "hair ladder" and tried it one rung at a time. After looking at it, the channel owner said: <strong>the third one is about right; no thinner than that.</strong>
+So the third rung became the limit.</p>
+<div class="g3">
+<figure><img src="img/host-hair-autumn.jpg" width="400" height="400" loading="lazy" alt="Close-up of the hair, autumn"><figcaption>Autumn</figcaption></figure>
+<figure><img src="img/host-hair-thanksgiving.jpg" width="400" height="400" loading="lazy" alt="Close-up of the hair, Thanksgiving"><figcaption>Thanksgiving</figcaption></figure>
+<figure><img src="img/host-hair-christmas.jpg" width="400" height="400" loading="lazy" alt="Close-up of the hair, Christmas, slightly thinner on top"><figcaption>Christmas</figcaption></figure>
+<figure><img src="img/host-hair-lunarny.jpg" width="400" height="400" loading="lazy" alt="Close-up of the hair, Lunar New Year"><figcaption>New Year</figcaption></figure>
+<figure><img src="img/host-hair-spring.jpg" width="400" height="400" loading="lazy" alt="Close-up of the hair, spring, the thinnest rung"><figcaption>Spring (the limit)</figcaption></figure>
+<figure><img src="img/host-hair-summer.jpg" width="400" height="400" loading="lazy" alt="Close-up of the hair, summer, cut short"><figcaption>Summer (cut short)</figcaption></figure>
+</div>
+<p>The hard part is <strong>keeping the same face for the whole year</strong>. Every change of season lets the generative model drift the face a little, so after changing the clothes, the window view and the hair,
+we paste the approved face back on. Two lessons from this:</p>
+<ul>
+<li><strong>Warp each image only once.</strong> Do alignment, pasting back and similar warps more than once, and the skin texture goes visibly soft (we measured the texture score dropping from 1.7 to 1.1).</li>
+<li><strong>Measurements can lie too.</strong> After the hair thinned, face similarity at one point dropped to around 0.7, as if he had become someone else;
+it turned out the measurement was counting the forehead too. Compared against a version with the "same hairstyle," similarity was 0.97. The face hadn't actually changed.</li>
+</ul>
+
+<h2>One reference still, a whole set of motions</h2>
+<p>Once a season's reference still is final, a whole set of <strong>non-talking moves</strong> grows from it: reading notes, watching leaves fall outside the window, adjusting the microphone, resting his chin on his hand in thought,
+the cat jumping onto the desk… Every clip starts on the same reference still and ends back on it, so in the program any clip can follow any other.
+We also made an "empty room" image so the host can walk in and walk out. The autumn set came to 27 clips, all run on cloud GPUs.</p>
+<figure><video src="img/host-autumn-motions.mp4" poster="img/host-autumn-motions-poster.jpg" width="960" height="528" autoplay muted loop playsinline preload="metadata"></video>
+<figcaption>Three clips from the autumn motion library: watching leaves fall outside the window, adjusting the microphone, chin on hand in thought. Each starts on the same reference still and returns to it.</figcaption></figure>
+<p>One rule in the prompts matters a great deal: <strong>if something isn't in the room, don't even mention it.</strong> The old set had monitors, and the old prompts said "looking at the monitor";
+copy that over to the new set and the model paints a monitor into the study, or even removes the fireplace. In the new set it is always rewritten as "looking to the right of frame, off camera."</p>
+<p>Every finished clip is checked by machine first: does the face still match, has the head grown, do the start and end join back to the reference still, has anything extra appeared in the background.
+Problems caught in this round:</p>
+<ul>
+<li>The cat was too big and ended up at the front edge of the desk, right up against the camera (after a redo, the jumping-onto-the-desk clip was fixed).</li>
+<li>When he leaned back, a wall clock and picture frames that hadn't been there popped up on the wall. Shelved, not used.</li>
+<li><strong>Every time he sat down or stood up, he slumped over the desk with his face pushed toward the camera.</strong></li>
+</ul>
+<p>That last one was the most stubborn: two rounds in the cloud, several different seeds, "stand up straight, don't lean over the desk" added to the prompt, and the result was the same every time. The cause is the framing:
+the camera only shows him from the chest up, so when he sits down or stands up his head has to leave or enter through the top edge of the frame, and to keep the face in frame the whole time, the model makes him lean forward.
+Since the prompt couldn't fix it, we stopped spending cloud money on reruns and cut it locally instead: measure how big the face is in every frame, cut the frames where it is more than 1.08 times its size in the reference still,
+and join the two sides with a dissolve of under half a second. After watching it, the channel owner said: <strong>the dissolve works.</strong></p>
+<div class="g4">
+<figure><img src="img/host-lean-1-standing.jpg" width="640" height="352" loading="lazy" alt="The host standing beside the chair"><figcaption>① Walks in, standing (kept)</figcaption></figure>
+<figure><img src="img/host-lean-2-leaning.jpg" width="640" height="352" loading="lazy" alt="The host slumped over the desk, face pushed toward the camera"><figcaption>② Slumps over the desk, face gets bigger (cut)</figcaption></figure>
+<figure><img src="img/host-lean-3-dissolve.jpg" width="640" height="352" loading="lazy" alt="A dissolve frame with the standing and seated poses overlapping"><figcaption>③ A dissolve of under half a second</figcaption></figure>
+<figure><img src="img/host-lean-4-seated.jpg" width="640" height="352" loading="lazy" alt="The host seated, looking at the camera"><figcaption>④ Seated (kept)</figcaption></figure>
+</div>
+
+<h2>Detail, because we can afford the compute</h2>
+<p>Looking back, every step of this version-by-version detail work meant computing many more images and many more video clips. On the 12 GB card in our local machine,
+one motion clip takes about four minutes, a season's motion library more than two hours, and it competes with the daily voicing for the same card;
+on a rented cloud RTX 5090, the entire autumn motion library cost about US$1.4.
+<strong>Once compute got cheap, detail became a choice worth making.</strong></p>
+<p>Next comes the Thanksgiving set, then Christmas and Lunar New Year. Each follows the same process: reference still, side-window light, the same face, machine checks, and a nod from the channel owner.</p>
+
+<h2 id="update-1121">Update 11/21: a new generation of the host almost every episode</h2>
+<p>In the four days after this post was written, the host went through two more generations. In the ten days since he first spoke on 11/11, the male host has reached his <strong>sixth generation</strong>;
+meanwhile we've started on a second host, a woman. Almost every episode uses a host that differs from the one in the episode before.</p>
+<div class="g3">
+<figure><img src="img/gen-face-gen1.jpg" width="360" height="360" loading="lazy" alt="Face close-up of the first-generation host: suit, dark study"><figcaption>Gen 1, 11/11</figcaption></figure>
+<figure><img src="img/gen-face-gen2.jpg" width="360" height="360" loading="lazy" alt="Face close-up of the second-generation host: smaller head, base image redone"><figcaption>Gen 2, 11/13</figcaption></figure>
+<figure><img src="img/gen-face-gen3.jpg" width="360" height="360" loading="lazy" alt="Face close-up of the third-generation host: graying hair, showing his years"><figcaption>Gen 3, 11/15</figcaption></figure>
+<figure><img src="img/gen-face-gen4.jpg" width="360" height="360" loading="lazy" alt="Face close-up of the fourth-generation host: big-window study, dark green sweater, side-window light"><figcaption>Gen 4, 11/16</figcaption></figure>
+<figure><img src="img/gen-face-gen5.jpg" width="360" height="360" loading="lazy" alt="Face close-up of the fifth-generation host: a real photo of a room as the background"><figcaption>Gens 5–6, 11/18–20</figcaption></figure>
+<figure><img src="img/gen-face-hostf.jpg" width="360" height="360" loading="lazy" alt="Face close-up of the second host (female): short dark hair, round glasses, gray scarf"><figcaption>Female host, 11/20 (in progress)</figcaption></figure>
+</div>
+<p class="muted">All cropped the same way, centered on the face at the same scale, so the generations are easy to compare.</p>
+
+<h3>Why it keeps changing</h3>
+<p>No generation was a change we made on our own initiative. Each time, <strong>the channel owner watched an episode and said one thing</strong>, and the next generation was the answer to it:</p>
+<div class="wrap"><table class="tools">
+<tr><th>Generation</th><th>What the channel owner said after watching</th><th>What changed in this generation</th></tr>
+<tr><td>Gen 1<br><span class="muted">11/11</span></td><td>(starting point)</td><td>An AI-drawn study-style studio: suit, desk lamp, two monitors, microphone</td></tr>
+<tr><td>Gen 2<br><span class="muted">11/13</span></td><td>After its first time in an episode, six notes: skin too perfect, head too big, neck doesn't turn, lip-sync slightly off, reaches out a hand at the opening and pulls it back</td><td>Head shrunk 7%, base image redone</td></tr>
+<tr><td>Gen 3<br><span class="muted">11/15</span></td><td>Wants him to show his years, no whitening, no beauty filter</td><td>Written up as a "realism spec": graying hair, under-eye bags, faint spots, veins on the backs of the hands; machine measurement before anyone sees it</td></tr>
+<tr><td>Gen 4<br><span class="muted">11/16</span></td><td>Should look like a real person at home, not at an anchor desk</td><td>Moved into a study with a big window: side-window light, seasonal looks (the first half of this post)</td></tr>
+<tr><td>Gen 5<br><span class="muted">11/18</span></td><td>"It still has that computer-generated feel"</td><td>Looked for the cause: the reference still had been edited step after step, the face was far sharper than the clothes, the view outside looked like an HDR composite. Switched to <strong>a real photo of a room</strong>, with AI generating only the host (see <a href="2026-11-19-real-room-en.html">(11)</a>)</td></tr>
+<tr><td>Gen 6<br><span class="muted">11/20</span></td><td>After watching a video of a human presenter: "How do we make our host like this?"</td><td><strong>Gestures follow the words</strong>: counting on fingers when listing things, a hand on the chest when saying "we"</td></tr>
+</table></div>
+
+<figure class="g2 stack">
+<figure><img src="img/gen-scene-gen1.jpg" width="1200" height="648" loading="lazy" alt="Full scene of the first-generation host: an AI-drawn dark study-style studio with suit, desk lamp, two monitors and a microphone"><figcaption>Gen 1, full scene: an AI-drawn studio. Good-looking, but obviously "TV station."</figcaption></figure>
+<figure><img src="img/gen-scene-gen2.jpg" width="1200" height="660" loading="lazy" alt="Full scene of the second-generation host: the same studio, with the head scaled down"><figcaption>Gen 2: same set, smaller head, base image redone. For the full scenes of gens 3 to 5, see the first half of this post and (11).</figcaption></figure>
+</figure>
+
+<h3>Gen 6: making the hands follow the words</h3>
+<p>The channel owner watched a video of a human presenter and asked how we could get there. Looking closely, we found that what most sets a real person apart from a digital human isn't the skin but <strong>gestures that track the words</strong>: one finger up for "the first time," a point at oneself for "I myself."
+Our host's hands just rested on the desk the whole time he talked.</p>
+<p>So we took the same 13.5 seconds of narration, made six versions and compared them side by side:</p>
+<ul>
+<li><strong>Only writing "may gesture" in the prompt</strong>: much more hand movement, but not in step with the words; the hand kept going to the chest.</li>
+<li><strong>Four sections, a gesture hint for each, alternating wide and close shots</strong>: fingers come up when listing, a hand goes to the chest for "we," and the jumps between sections are hidden in the push-in shots. <strong>This version went into the production line, at no extra cost.</strong></li>
+<li><strong>A different open-source digital-human model</strong>: the mouth opened far too wide, the lips turned hot pink, the face drifted into someone else's, and it was the slowest. Not used.</li>
+<li><strong>A commercial video model billed by the second</strong>: the most human-like gestures, and natural skin too; but at about US$0.36 a second, a 5-minute special edition would cost US$110, well over budget.
+In the end it's used only for <strong>the first line of the opening</strong> (about US$3–5 per episode), and our own lip-sync model then matches the mouth back to the narration.</li>
+</ul>
+<figure><video src="img/gen-gesture-now-vs-a2.mp4" poster="img/gen-gesture-now-vs-a2-poster.jpg" width="1280" height="352" autoplay muted loop playsinline preload="metadata"></video>
+<figcaption>The same narration. Left: gen 5, hands still while talking. Right: gen 6, with a gesture hint for each section. In this version the count came out as "✌", which looks like posing for a photo with a V sign; the next version's hint will say "two fingers" instead.</figcaption></figure>
+
+<h3>How we manage "one generation per episode"</h3>
+<ul>
+<li><strong>Every generation starts from one reference still.</strong> Once the still is settled, the talking clips (run on cloud GPUs) and the non-talking moves (looking out the window, flipping through notes, the cat jumping onto the desk) all grow from it.</li>
+<li><strong>The machine checks first; only what passes is shown to a person.</strong> Does the face match the approved one, how many milliseconds is the lip-sync off, are the eyes caught closed, has the head grown.</li>
+<li><strong>Every piece of feedback becomes a rule.</strong> The "realism spec" and the "study of the computer-generated look" are each a file that gets read before the next generation is made, so the same mistake isn't made twice.</li>
+<li><strong>We can afford it.</strong> With rented cloud machines, the host costs about US$1–3 per episode (the accounts are in <a href="2026-11-17-cloud-gpu-en.html#update-1121">the 11/21 update to (9)</a>), so a new generation every episode is affordable.</li>
+<li><strong>No planning for reuse across episodes.</strong> On 11/20 the channel owner set a rule: the host's room, season and clothes will change almost every episode, so the host footage is remade for every episode rather than kept for the next one.</li>
+</ul>
+
+<h3>The second host</h3>
+<figure class="g2 stack">
+<figure><img src="img/gen-hostf-bust.jpg" width="640" height="737" loading="lazy" alt="Reference still of the second host (female): short dark hair, round tortoiseshell glasses, off-white linen top, gray scarf"><figcaption>The female host's reference still (not on the program yet). The face is fictional.</figcaption></figure>
+<div>
+<p>The channel owner wanted a female host to take turns with the male host: <strong>mature, seasoned, intellectual, elegant, and not too thin</strong>. Making her taught us a few more things:</p>
+<ul>
+<li><strong>Age can't be copied over.</strong> The first version followed the male host's spec, with short silver-gray hair, and the channel owner said no: Asian women usually look younger than their actual age.
+We changed her to look early fifties, with mostly dark hair and only a little gray; fine lines are faint, but the skin is still real, with pores, no smoothing and no whitening.</li>
+<li><strong>"Not too thin" doesn't mean "plump."</strong> We wrote her as round-faced and full-figured and got sent back; she became an ordinary healthy build, with an oval face and an elegant bearing.</li>
+<li><strong>The voice is the hardest part.</strong> Voices "designed" from text descriptions went through seven rounds and always sounded like a performance: too sweet, too old, like a mother in a radio drama.
+The tone the channel owner wants is <strong>sharing information</strong>, not earnestly lecturing people. We're now looking for a real person's voice, used with that person's consent, as the reference.</li>
+</ul>
+</div>
+</figure>
+
+<p>For how the host is put into the program, see <a href="2026-11-14-digital-host-en.html">(7) The digital host</a>;
+for the tool list, see <a href="2026-11-11-toolchain-en.html">Appendix: Toolchain</a>.</p>
+
+<p class="muted">This channel is produced and documented with AI assistance; topic choices, judgments and viewpoints are the channel owner's own. The hosts in this post's images (including the female host) are original AI-generated characters,
+and the videos are labeled as synthetic content on YouTube when uploaded.</p>
+
+<nav><a href="index-en.html">Devlog (English)</a><a href="index.html" lang="zh-Hant">開發誌（中文）</a><a href="../index.html">Home</a><a href="https://www.youtube.com/@HowWorldSeesTaiwan">YouTube channel</a></nav>
+</main></body></html>

@@ -1,0 +1,147 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A real room, an AI host | Devlog</title>
+<meta name="description" content="Our AI host always carried a computer-graphics feel. Once we had measured why, we took a different path: the background is now a real photo of the channel owner's study, and AI only generates the host. This post records how we put him into the photo, had him really walk in, changed only the view outside the window for the seasons, and built a clip library so no motion repeats within an episode.">
+<link rel="stylesheet" href="../style.css">
+<style>
+figure{margin:18px 0}
+figure img,figure video{display:block;width:100%;height:auto;border-radius:6px;border:1px solid var(--line);background:var(--bg)}
+figcaption{font-size:14px;color:var(--muted);margin-top:6px;line-height:1.5}
+.g2,.g3,.g4{display:grid;gap:8px;margin:18px 0}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.g2 figure,.g3 figure,.g4 figure{margin:0}
+.g3 figcaption,.g4 figcaption{text-align:center}
+@media (max-width:520px){.g2.stack{grid-template-columns:1fr}.g4{grid-template-columns:1fr 1fr}}
+</style></head><body><main>
+<p class="muted">Devlog · 2026-11-19 · Series (11) A real room · <a href="2026-11-19-real-room.html" lang="zh-Hant">中文版</a></p>
+<h1>A real room, an AI host</h1>
+
+<p>The previous post, <a href="2026-11-17-host-detail-en.html">(10) Character detail</a>, told how the host moved from the anchor desk into a study with a big window,
+with the window view and his clothes changing through the four seasons. Even at that point, after watching, the channel owner said:
+<strong>"I still feel it's a computer-generated video. It has that feel."</strong> The channel owner went on to suggest that the cause might need to be found right at the moment the reference still is made.</p>
+<p>This post records the road we took over the next two days: first we measured the "CG feel," then we changed approach:
+<strong>the background is a real photo, and AI only generates the host.</strong> We don't know yet where this road leads; the Devlog's job is to record what the journey looked like along the way.</p>
+
+<div class="g2 stack">
+<figure><img src="img/host-v4-autumn.jpg" width="1200" height="660" alt="Previous version: an AI-drawn study with red maples outside the big window"><figcaption>Previous version: the room was AI-drawn too.</figcaption></figure>
+<figure><img src="img/room-04-chosen.jpg" width="1200" height="660" alt="This version: a real photo of the channel owner's study, with the AI-generated host sitting in the chair"><figcaption>This version: the room is a photo of the channel owner's study; only the person is AI-generated.</figcaption></figure>
+</div>
+
+<h2>Measure first: where the CG feel comes from</h2>
+<p>We measured our own reference stills, and had a research assistant look into the literature, one round on still images and one on talking videos. Three things came out of it:</p>
+<ul>
+<li><strong>The face is far sharper than the clothes.</strong> When a real camera photographs a person, the face and a sweater at the same distance are about equally sharp; in our reference stills, the face was more than 10 times sharper than the sweater,
+and 22 times in the latest version. The cause was us: to make him show his years, we had added skin texture to the face, and the result looked like a face pasted on.</li>
+<li><strong>The reference still had been edited step after step.</strong> Change the room, change the hair, paste the face, relight: one step after another, all on the same image. Research points out that instruction-based image editing loses a little detail and hardens the edges with every pass;
+the more you edit, the faker it looks.</li>
+<li><strong>The view outside the window is too "pretty."</strong> When a real camera exposes for an interior, the window comes out 2–3 stops brighter and the colors wash out; outside our autumn window, the view was only half a stop brighter than the face, with vivid maple leaves. That's the look of an HDR composite.</li>
+</ul>
+<p>The turning point came from an unexpected comparison: one trial video used photos the channel owner had taken on a phone as its start and end frames, and after watching it the channel owner said it was <strong>the most real-looking so far</strong>.
+Same video model, same GPU; the only difference was that it started from a real photo. So we decided: <strong>no more AI-painted rooms; we just photograph the room.</strong></p>
+
+<h2>You don't need a beautiful room</h2>
+<p>The channel owner's first reaction was: "I don't have a room this beautiful." But that is exactly the point. A real photo looks real because it is <strong>ordinary and imperfect</strong>:
+a slightly messy desk, a plain wall, a corner that isn't quite bright enough. The beautiful study we'd had before was itself part of the CG feel. There are only a few rules for taking the photo:</p>
+<ul>
+<li>Phone held horizontally, 1× lens, at seated eye height, steadied on a tripod or a stack of books.</li>
+<li>Daytime, lights off, only natural light from the window; the empty chair in the middle of the frame, the desk the way it normally is, no tidying needed.</li>
+<li>Family photos, documents with names on them, and anything outside the window that shows a house number or license plate are put away or kept out of frame first.</li>
+</ul>
+<figure><img src="img/room-01-empty.jpg" width="1200" height="660" loading="lazy" alt="The channel owner's study: white vertical blinds by the window, a desk lamp, a microphone and snacks on the desk, two framed pictures, an empty office chair"><figcaption>This is the one: all the lights off, natural light coming in through the window on the left. The channel owner said the bag of snacks on the desk had to stay: "It's a Taiwanese tradition."</figcaption></figure>
+
+<h2>Putting the person into the photo</h2>
+<p>We tried two approaches at this step, and neither worked well:</p>
+<div class="g2">
+<figure><img src="img/room-02-try-twoimage.jpg" width="800" height="440" loading="lazy" alt="The photo and the host image given to the model together: the camera is pulled back, and drawers and an abacus are added on the right"><figcaption>Both images given to the model together: the camera pulled back on its own, and drawers and an abacus appeared.</figcaption></figure>
+<figure><img src="img/room-03-try-text.jpg" width="800" height="440" loading="lazy" alt="The host described in text only: the person is very close to the camera, and the face doesn't look like the original host"><figcaption>The person described in text only: the framing goes off, and the face doesn't match.</figcaption></figure>
+</div>
+<p>In the end the channel owner picked one from the candidates and said "the left side could use a bit more," so we extended the frame to the left.
+An honest note for the record: the background in this image was <strong>redrawn</strong> by the model from the room, not the original photo's pixels. The channel owner looked at it and found it acceptable.
+Another decision was to move the camera in to chest-up framing, because the channel owner didn't want the frame to reveal too much detail of the room.</p>
+<p>Then came the light. The channel owner's idea was very specific: <strong>"If his face looks outside first, it catches the light first; when he turns back, only one side is lit, which is more alive."</strong>
+Using our own lighting tool, we brightened only the half of the face toward the window and left the other half in shadow. The face wasn't redrawn, and no extra skin texture was added.</p>
+<div class="g2">
+<figure><img src="img/room-05-face-flat.jpg" width="480" height="540" loading="lazy" alt="Close-up of the host's face in even light"><figcaption>Before: both sides about equally bright.</figcaption></figure>
+<figure><img src="img/room-06-face-side.jpg" width="480" height="540" loading="lazy" alt="The same face with side light from the window, one side lit and one side dark"><figcaption>With side light from the window: the lit side and the dark side separate.</figcaption></figure>
+</div>
+
+<h2>Look out the window first, then speak</h2>
+<p>The order the channel owner wanted: <strong>his eyes go to the window first, then he turns his head back, then he says the line.</strong> It's done by joining two pieces:
+first a video-model clip of "looking out the window and turning back" (starting and ending on the same reference still), then the lip-synced talking clip, joined with a dissolve of under a quarter of a second.
+We adjusted the speech rate too: the original speed was too fast, 15% slower was too slow, and we settled on 92%. After watching, the channel owner said the sense of realism was good enough.</p>
+<figure><video src="img/room-07-glance-talk.mp4" poster="img/room-07-glance-talk-poster.jpg" width="960" height="548" controls playsinline preload="none"></video>
+<figcaption>Trial clip (with sound; press play): looks out the window → turns his head as the light shifts from one side to the other → starts speaking.</figcaption></figure>
+
+<h2>Really walking in and out</h2>
+<p>The host used to arrive with a fade-in and leave with a fade-out. This time the channel owner asked: <strong>could he actually walk in and walk out? No harm in trying.</strong>
+The opening goes: the cat jumps down from the empty chair → the host walks in and sits down → glances out the window and turns back to the camera. The ending runs in reverse: he gets up and walks out → the cat jumps onto the empty chair and curls up → the lights slowly dim.
+Every clip starts and ends on the same images (the empty chair, the chair with the cat, the host seated), so nothing jumps where they join.</p>
+<figure><video src="img/room-08-walkin.mp4" poster="img/room-08-walkin-poster.jpg" width="768" height="422" autoplay muted loop playsinline preload="metadata"></video>
+<figcaption>Opening: the cat jumps off the chair, the host walks in and sits down, looks out the window and turns back.</figcaption></figure>
+<div class="g4">
+<figure><img src="img/room-09-exit-1.jpg" width="640" height="352" loading="lazy" alt="The host gets up and walks out of frame"><figcaption>① Gets up and walks out</figcaption></figure>
+<figure><img src="img/room-09-exit-2.jpg" width="640" height="352" loading="lazy" alt="The empty chair"><figcaption>② Empty chair</figcaption></figure>
+<figure><img src="img/room-09-exit-3.jpg" width="640" height="352" loading="lazy" alt="The cat jumps onto the empty chair"><figcaption>③ The cat jumps up</figcaption></figure>
+<figure><img src="img/room-09-exit-4.jpg" width="640" height="352" loading="lazy" alt="The lights dim, with the cat curled up on the chair"><figcaption>④ Lights dim</figcaption></figure>
+</div>
+<p>The old problem from the previous post is still here: when he sits down or stands up, he leans toward the camera. The fix is the same as before: measure how big the face is in every frame, cut the few frames where it's too big, and join the rest with a dissolve of under half a second.</p>
+
+<h2>Seasons change only outside the window</h2>
+<p>If the room is a single photo, how do the seasons change? The channel owner said: <strong>there's that window at the side; the view outside it can still change.</strong> So all year round the room, the person and the motions stay the same, and only the view outside the window changes.</p>
+<div class="g3">
+<figure><img src="img/room-10-win-orig.jpg" width="420" height="500" loading="lazy" alt="The window in the original photo: a misty white behind the blinds"><figcaption>Original photo</figcaption></figure>
+<figure><img src="img/room-10-win-fall.jpg" width="420" height="500" loading="lazy" alt="Autumn outside the window: trees in pale orange-yellow"><figcaption>Autumn</figcaption></figure>
+<figure><img src="img/room-10-win-winter.jpg" width="420" height="500" loading="lazy" alt="Winter outside the window: bare branches, a wooden fence"><figcaption>Winter</figcaption></figure>
+</div>
+<ul>
+<li><strong>Only the view outside changes.</strong> The image-editing model changes only the scene behind the blinds; comparing the result with the original photo, the area that differs a lot is the window, and that area becomes the mask. The desk lamp, the blinds and the things on the desk all stay in front.</li>
+<li><strong>The colors stay pale.</strong> The model's autumn came out too vivid; blended half-and-half with the bright haze of the original photo, it looks like what a phone actually captures through a window when exposing for the room. The channel owner also asked that the red leaves be smaller so they don't steal the scene.</li>
+<li><strong>The view outside moves.</strong> We then used a video model to make the branches sway gently, with a leaf or two drifting down now and then, as a loop a few seconds long. When every frame of the host is composited, the view outside the window is replaced with this loop.</li>
+<li><strong>Anything in front of the window has to stay in front.</strong> For each motion clip we first compute what it "normally looks like"; wherever a frame differs a lot from that (the person, the cat), the original pixels are kept, and the window view goes only behind them.</li>
+</ul>
+<figure><video src="img/room-11-cat-window.mp4" poster="img/room-11-cat-window-poster.jpg" width="640" height="480" autoplay muted loop playsinline preload="metadata"></video>
+<figcaption>The autumn view outside the window is composited in; when the cat walks past the window, it still stays in front of the view.</figcaption></figure>
+
+<h2>No repeated motions within an episode</h2>
+<p>The first time the study host appeared in an episode, the channel owner caught it after watching just one segment: <strong>why does the host in the right-hand panel keep repeating the same moves?</strong>
+On checking, the study set had only 6 non-talking clips, while that panel showed the host 13 times in an episode, so each clip was used 2–6 times;
+on top of that, they were scheduled to rotate along the whole episode's timeline and kept playing even when the host wasn't on screen, so each appearance often cut in from the middle of a clip.</p>
+<p>What the channel owner wanted: <strong>a library of 18 clips, and no repeated motions within an episode.</strong> We made them one for one after the 18 motions of the previous generation's autumn study, and more than half had to be redone:</p>
+<div class="g3">
+<figure><img src="img/room-12-fail-lean.jpg" width="640" height="352" loading="lazy" alt="The host reaches out to adjust the microphone in front of him, his whole body leaning toward the camera"><figcaption>Adjusting the microphone: the whole body leans in</figcaption></figure>
+<figure><img src="img/room-12-fail-cat.jpg" width="640" height="352" loading="lazy" alt="A very large cat blocking the camera"><figcaption>Cat jumps onto the desk: the cat is too big and blocks the camera</figcaption></figure>
+<figure><img src="img/room-12-fail-grin.jpg" width="640" height="352" loading="lazy" alt="The host grinning broadly, as if talking"><figcaption>Looking at the screen and nodding: a broad grin, as if talking</figcaption></figure>
+</div>
+<ul>
+<li><strong>In the study, the desk is some distance from the chair.</strong> Adjusting the microphone, writing notes, turning a page, straightening a notebook: of five attempts at motions that meant reaching for something on the desk, four leaned toward the camera (the face 14%–27% bigger), and in the remaining one, turning a page, paper appeared out of nowhere and fluttered around in midair.
+This is a limit of the room itself, not a badly written prompt, so we switched to motions where the hands stay close to the body: a deep breath, hands clasped, a quick dip of the head, pressing the lips together and shaking the head.</li>
+<li><strong>"Nodding" and "looking at the screen" easily get acted out as a big laugh.</strong> In a non-talking clip, any mouth movement looks like talking. With "lips pressed together, not smiling" added to the prompt, it passed on the third try.</li>
+<li><strong>The cat should be small and far away.</strong> We changed it to a small cat jumping onto the window end of the desk, with the host turning his head to look at it.</li>
+</ul>
+<figure><img src="img/room-13-library18.jpg" width="1920" height="528" loading="lazy" alt="Thumbnails of the 18 non-talking motions: chin in hand, head down in thought, looking out the window, nodding, smiling, frowning, looking up in thought, the cat, a deep breath, tapping the armrest, hands clasped, open palms and more">
+<figcaption>The 18 non-talking motions. The cat clip is used only in the opening and the ending, so 17 are available for each episode.</figcaption></figure>
+<p>We changed the scheduling too: before compositing starts, we scan the whole episode for the stretches when that panel shows the host; each appearance plays a new motion from its beginning,
+the order is shuffled once per episode, and the deck is reshuffled only after the whole set has been used. After the redo, the 15 appearances in that episode were 15 different motions.</p>
+<figure><img src="img/room-14-ep-15.jpg" width="1200" height="405" loading="lazy" alt="The 15 appearances of the host panel on the right in the same episode, each a different motion">
+<figcaption>Within one episode, 15 appearances in the host panel, 15 different motions.</figcaption></figure>
+<p>With 18 clips in hand, winter was easy: the same batch of motions with only the window view swapped for winter, done in one evening.</p>
+
+<h2>Compute, and a broken card</h2>
+<p>The talking clips were computed the same way as in <a href="2026-11-17-cloud-gpu-en.html">(9)</a>, on an RTX 5090 rented in the cloud: the first episode's 8 clips, 48 seconds of talking in all, took about half an hour; three of them didn't look enough like him, and redoing them with new seeds took another ten-odd minutes.
+The non-talking motions and the window views were made on the local card: free, just slow.</p>
+<p>This time the first machine we rented had a bad card: the system could see the GPU, but the program couldn't get hold of it, and the model crashed as soon as it started after downloading. After paying about US$0.2 for nothing,
+we added a startup rule: <strong>the first thing after boot is to test the GPU, and only download once it passes.</strong> The cloud cost of the host for the whole episode, bad card included, was about US$0.9.</p>
+
+<h2>We don't know where this leads yet</h2>
+<p>This step solved "the room looks CG," but the video itself still has directions we haven't tried: the talking clips are currently made from a single still image, so the body is rather stiff;
+and the host clips don't yet fully match the look of the program's other footage. The research list still has items like "lip-syncing onto a video that's already moving" and "a unified camera-and-film finish," waiting to be tried one at a time.</p>
+<p>What is more certain is the next step: <strong>every season, photograph the room again from the same spot at the same height</strong>, so the view outside the window is the real season, and we no longer need to ask AI to paint maple leaves or plum blossoms.</p>
+
+<p>For how the host is put into the program, see <a href="2026-11-14-digital-host-en.html">(7) The digital host</a>;
+for the previous generation's study and seasonal looks, see <a href="2026-11-17-host-detail-en.html">(10) Character detail</a>;
+for the tool list, see <a href="2026-11-11-toolchain-en.html">Appendix: Toolchain</a>.</p>
+
+<p class="muted">This channel is produced and documented with AI assistance; topic choices, judgments and viewpoints are the channel owner's own. The host in this post's images is an original AI-generated character,
+and the room behind him is a photo of the channel owner's study; whenever he appears in the program, he is labeled "AI-generated host."</p>
+
+<nav><a href="index-en.html">Devlog (English)</a><a href="index.html" lang="zh-Hant">開發誌（中文）</a><a href="../index.html">Home</a><a href="https://www.youtube.com/@HowWorldSeesTaiwan">YouTube channel</a></nav>
+</main></body></html>

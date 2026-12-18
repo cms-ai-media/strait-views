@@ -1,0 +1,80 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turning a tablet into a remote control: the dispatch system of a one-person channel | Devlog</title>
+<meta name="description" content="How a YouTube channel run by one person uses a control panel plus a local scheduler to keep the human part of each episode down to 20–30 minutes a day.">
+<link rel="stylesheet" href="../style.css"></head><body><main>
+<p class="muted">Devlog · 2026-11-08 · <a href="2026-11-08-dispatch.html" lang="zh-Hant">中文版</a></p>
+<h1>Turning a tablet into a remote control: the dispatch system of a one-person channel</h1>
+
+<p>This channel has one hard constraint: the channel owner puts in only 20 to 30 minutes a day. That isn't a goal to aim for; it's a limit built into the design—
+this is a personal channel meant to keep going for the long haul in retirement, and sustainability matters more than growth. So the question was clear from day one:
+for a ten-minute digest of international perspectives—topic selection, translation, voicing, visuals, compositing, publishing—how do you squeeze the "human" part
+into half an hour and hand everything else to the system?</p>
+
+<p>To make things harder, the channel owner travels. On the road there's only a tablet: no production computer, and no AI chat window.
+The answer was to split the whole production line into three pieces:</p>
+
+<h2>A three-part architecture</h2>
+<p><strong>① A cloud control panel.</strong> A single-page web app (built as a Claude Artifact, with a small shared database)
+is the one and only "human–machine interface" of the whole system. The material radar, the status of every episode, the decisions the channel owner needs to make—all of it is on this one page.
+If the tablet can open it, the whole line can be directed from it.</p>
+
+<p><strong>② The local production line.</strong> A Windows computer at home with a graphics card runs local TTS voicing (F5-TTS voice cloning),
+speech-to-text acceptance checks (faster-whisper), card rendering (PIL) and video compositing (ffmpeg). All the heavy lifting happens here,
+without paying for cloud compute.</p>
+
+<p><strong>③ The dispatch scheduler.</strong> A local scheduled task that wakes up once an hour. It checks the panel's database:
+is any episode in the state "topics locked, waiting to start"? Is the GPU free right now? If so, it starts work on its own
+and carries on all the way to "Awaiting your review."</p>
+
+<h2>The key design: a state machine, not a to-do list</h2>
+<svg class="diagram" viewBox="0 0 700 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram of the state machine for one episode">
+<defs><marker id="ar5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+<g font-size="16" fill="var(--ink)" text-anchor="middle">
+<rect x="10" y="30" width="140" height="52" rx="8" fill="var(--accent)" fill-opacity="0.75"/><text x="80" y="52" fill="var(--card)">Topics locked</text><text x="80" y="72" font-size="13" fill="var(--card)">human</text>
+<rect x="190" y="30" width="150" height="52" rx="8" fill="none" stroke="var(--line)"/><text x="265" y="52">Local production</text><text x="265" y="72" class="cap">waits for a free GPU</text>
+<rect x="380" y="30" width="140" height="52" rx="8" fill="var(--accent)" fill-opacity="0.75"/><text x="450" y="52" fill="var(--card)">Review → OK</text><text x="450" y="72" font-size="13" fill="var(--card)">human</text>
+<rect x="560" y="30" width="130" height="52" rx="8" fill="none" stroke="var(--line)"/><text x="625" y="52">Private upload</text><text x="625" y="72" class="cap">automatic via API</text>
+<rect x="190" y="140" width="170" height="52" rx="8" fill="var(--accent)" fill-opacity="0.75"/><text x="275" y="162" fill="var(--card)">Copyright → schedule</text><text x="275" y="182" font-size="13" fill="var(--card)">human</text>
+<rect x="420" y="140" width="150" height="52" rx="8" fill="none" stroke="var(--line)"/><text x="495" y="162">Scheduled</text><text x="495" y="182" class="cap">goes public on time</text>
+<line x1="150" y1="56" x2="186" y2="56" stroke="var(--muted)" marker-end="url(#ar5)"/>
+<line x1="340" y1="56" x2="376" y2="56" stroke="var(--muted)" marker-end="url(#ar5)"/>
+<line x1="520" y1="56" x2="556" y2="56" stroke="var(--muted)" marker-end="url(#ar5)"/>
+<path d="M625 82 C625 130 440 150 364 162" fill="none" stroke="var(--muted)" marker-end="url(#ar5)"/>
+<line x1="360" y1="166" x2="416" y2="166" stroke="var(--muted)" marker-end="url(#ar5)"/>
+<text x="80" y="226" class="cap">Solid = human steps</text><text x="490" y="226" class="cap">Other steps: machines read the status and take over</text>
+</g></svg>
+<p>Each episode is one document in the database with a status field, which moves along a fixed path:
+<code>topics locked → local production → awaiting review → approved → uploaded (private) → copyright check OK → scheduled</code>.
+A human appears at only four points: <strong>locking in the topics, reviewing the full cut, pressing to finalize, pressing to schedule</strong>. Every other step is picked up by a machine reading the status field.
+The biggest benefit of this design is that "nothing needs handing over"—whether the scheduler, an AI chat, or the channel owner moved a given step,
+the status field is the single source of truth, and whoever runs the next leg knows what to do just by reading it.</p>
+
+<h2>"Awaiting your review": don't ask by default</h2>
+<p>The easiest mistake at the start was a system that asked about everything: is this line of voicing OK? Is this image good? Ask ten times and the channel owner's half hour is gone.
+The rule we settled on: <strong>don't ask by default.</strong> Where the system has doubts about its own work, it writes them up as a multiple-choice question with a recommended option,
+then goes ahead with the recommendation; the channel owner flips through them when there's time, and only a disagreement leads to a change. There is just one thing the system truly stops and waits for—approval of the full cut.
+The unit of review also changed from "line by line" to "one video plus notes written underneath it," which is closer to how people actually watch.</p>
+
+<h2>Pitfalls we hit</h2>
+<p><strong>Several sessions writing to the same database at once.</strong> The scheduler, an AI chat and the person on the panel may all touch the same document at the same time.
+The fix is optimistic locking: every write carries "the version number I last read," and if the version doesn't match, the whole write is rejected, then re-read and written again.
+It sounds like textbook practice, but in a system where "an AI chat is also one of the writers," this rule has saved our data several times.</p>
+
+<p><strong>A tablet is not a shrunken computer.</strong> Only after the remote-control interface went live did we discover that tablets have no mouse hover, dragging is unreliable, and fingers can't hit small buttons.
+So we made a rule: every feature that needs the channel owner's hands is built as a big button, with no reliance on hover or drag, and it doesn't count as done until it has been tested at tablet width.</p>
+
+<p><strong>"Done" has to be visible.</strong> If the machine quietly finishes a video and the channel owner doesn't know, it might as well not have been done.
+So there's a notice bar at the top of the panel: the moment the local machine starts work it writes "working on it," and when it's finished it changes that to "done," with a preview that plays right there.
+It looks like a small thing, but the whole remote-control experience depends on it.</p>
+
+<h2>Where things stand</h2>
+<p>Today, the human part of a regular episode is: lock in the topics on the panel (usually a few button presses and a few edited words),
+watch the full cut once the next day, press approve, and press schedule after the copyright check. Everything else—choosing original audio clips, translating, voicing sentence by sentence, machine listen-back checks and re-voicing,
+finding visuals, compositing, uploading, writing the description—the system runs on its own. None of this was designed in one go;
+it took forty-some versions of revisions to get here. Later posts will go back over some of those stretches.</p>
+
+<p class="muted">This channel is produced and documented with AI assistance; topic choices, judgments and viewpoints are the channel owner's own.
+This post contains no credentials or keys; system details are shared only insofar as they don't compromise account security.</p>
+
+<nav><a href="index-en.html">Devlog (English)</a><a href="index.html" lang="zh-Hant">開發誌（中文）</a><a href="../index.html">Home</a><a href="https://www.youtube.com/@HowWorldSeesTaiwan">YouTube channel</a></nav>
+</main></body></html>

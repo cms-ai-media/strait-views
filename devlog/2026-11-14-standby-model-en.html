@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Semi-finished on standby: get a program 80% done before its moment comes | Devlog</title>
+<meta name="description" content="A new production model: build semi-finished pieces while collecting material day to day, then, when the moment is right, add or drop a segment or two and add the digital host to release in the shortest possible time. The next step for turnaround and production efficiency.">
+<link rel="stylesheet" href="../style.css"></head><body><main>
+<p class="muted">Devlog · 2026-11-14 · Series (8) Production model · <a href="2026-11-14-standby-model.html" lang="zh-Hant">中文版</a></p>
+<h1>Semi-finished on standby: get a program 80% done before its moment comes</h1>
+
+<p>A current-affairs show has a built-in contradiction: <strong>foreign news reports are most valuable for a window of only about three days</strong>, and after a week their timeliness drops sharply;
+yet taking an episode from topic selection to publication means running the whole production line, and that simply takes time. Wait for a topic to "mature" before starting, and by the time you're done you've often missed the hottest window;
+rush to start, and the situation often changes halfway through. This post records the solution we settled on today: not running the line faster,
+but <strong>changing when the work starts</strong>.</p>
+
+<h2>From "make to order" to "semi-finished on standby"</h2>
+<p>The original model was linear: only once the topics were locked did scripting, voicing, visuals, compositing and publishing start, all in one run.
+The new model cuts the line into two parts and spreads them over different times:</p>
+
+<p><strong>Day to day</strong>: when the material radar takes in a substantial piece of material, it doesn't just go on the shelf to wait. We turn it into a <strong>semi-finished piece</strong> right away:
+translated, original audio cut, narration voiced, the segment's visuals composited, each segment standing by on its own. This work had to be done anyway;
+it just moves earlier, to when the material is still fresh and the GPU is still free.</p>
+
+<p><strong>When the moment comes</strong> (the story moves forward, or the scheduled air date arrives), the episode doesn't start from zero.
+Instead we take a few semi-finished segments off the shelf: <strong>add one or two of the latest, drop one or two that have gone stale</strong>,
+rewrite the opening and closing to tie the argument together, and finally add the digital host's talking parts (the most expensive step in the whole line, computed only once the content is final),
+then composite and publish. The turnaround from "decide to release" to "ready to publish" shrinks from the entire production line to its last short stretch.</p>
+
+<svg class="diagram" viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Timeline comparison of make-to-order production and semi-finished on standby">
+<g font-size="16" fill="var(--ink)">
+<text x="10" y="26" font-weight="bold">Make to order (before)</text>
+<text x="10" y="56" class="cap">Go time ↓</text>
+<rect x="100" y="42" width="420" height="34" rx="6" fill="var(--line)"/>
+<text x="310" y="65" text-anchor="middle" class="cap">Script → voicing → visuals → edit → publish: all after go time</text>
+<text x="530" y="65" font-size="14" fill="var(--muted)">⋯ wait for it</text>
+<text x="10" y="128" font-weight="bold">Semi-finished on standby (now)</text>
+<rect x="100" y="144" width="90" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25"/>
+<rect x="210" y="144" width="90" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25"/>
+<rect x="320" y="144" width="90" height="30" rx="6" fill="var(--accent)" fill-opacity="0.25"/>
+<text x="145" y="165" text-anchor="middle" font-size="14">Segment A</text>
+<text x="255" y="165" text-anchor="middle" font-size="14">Segment B</text>
+<text x="365" y="165" text-anchor="middle" font-size="14">Segment C</text>
+<text x="100" y="196" class="cap">Day to day: made as materials arrive, in idle GPU time</text>
+<text x="470" y="136" class="cap">Go time ↓</text>
+<rect x="470" y="144" width="150" height="30" rx="6" fill="var(--accent)" fill-opacity="0.75"/>
+<text x="545" y="165" text-anchor="middle" font-size="14" fill="var(--card)">Add/drop 1–2, finish</text>
+<text x="470" y="196" class="cap">intro/outro, host, edit &amp; publish</text>
+<text x="10" y="248" class="cap">Same work, spread out over time; after go time, only a short last stretch is left —</text>
+<text x="10" y="272" class="cap">turnaround shrinks from “the whole production line” to “assembly and finishing.”</text>
+</g></svg>
+
+<h2>For this to work, the semi-finished pieces have to take the right shape</h2>
+<p>This is about more than just "doing it earlier." The semi-finished pieces have to be <strong>left in a shape that's easy to change</strong>, so they can be changed quickly when the moment comes:
+each segment is a self-contained finished product (its own mix, its own visuals, not tangled up with the other segments); the opening and closing are always rewritten,
+because the argument has to follow the latest developments; the description, chapters and source list are all generated automatically, so they change when the content changes;
+and the most expensive part, the digital host, is saved for last, because what he says depends on the final content.
+Put the other way around: knowing what must never be locked in early matters just as much as knowing what to get done as early as possible.</p>
+
+<h2>This model is really the sum of the previous seven posts</h2>
+<p>Looking back, each earlier post is a precondition for this model: the material radar's shelf gives semi-finished pieces a place to stand by (post 1);
+the argument structure keeps "add or drop a segment or two" from making the episode fall apart (post 2); automated quality control for sound and picture lets a single segment be finished on its own (posts 3 and 4);
+end-to-end publishing keeps the last stretch short (post 5); the dispatch system means "doing it along the way" doesn't take up human time (post 6);
+and the digital host's reuse rules keep shrinking the most expensive step (post 7). Only now that the system has grown this far can it support this way of producing:
+<strong>prep the ingredients in advance, stir-fry fresh when the moment comes</strong>. The next few episodes will put this model to a real test; we'll report how it goes in later posts.</p>
+
+<p class="muted">This channel is produced and documented with AI assistance; topic choices, judgments and viewpoints are the channel owner's own.</p>
+
+<nav><a href="index-en.html">Devlog (English)</a><a href="index.html" lang="zh-Hant">開發誌（中文）</a><a href="../index.html">Home</a><a href="https://www.youtube.com/@HowWorldSeesTaiwan">YouTube channel</a></nav>
+</main></body></html>

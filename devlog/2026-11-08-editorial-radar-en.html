@@ -1,0 +1,132 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>From collector to newsroom: the material radar and the information sentinel | Devlog</title>
+<meta name="description" content="How the sentinel system that automatically gathers international media material grew from &quot;cast a wide net and filter by hand&quot; into a virtual newsroom with written criteria that sorts material on its own. 12/09 update: radar version 2 adds a &quot;research topic&quot; layer. With three levels (tiers, research topics, materials), topics for special editions can build up over time and get stepped-up collection.">
+<style>figure{margin:18px 0}figure img{display:block;width:100%;height:auto;border-radius:6px;border:1px solid var(--line)}figcaption{font-size:14px;color:var(--muted);margin-top:6px}</style>
+<link rel="stylesheet" href="../style.css"></head><body><main>
+<p class="muted">Devlog · 2026-11-08 (<a href="#update-1209">12/09 update: radar version 2 adds 🔬 research topics</a>) · Series (1) Choosing topics · <a href="2026-11-08-editorial-radar.html" lang="zh-Hant">中文版</a></p>
+<h1>From collector to newsroom: the material radar and the information sentinel</h1>
+
+<p>The channel's first system is called the "information sentinel." Every morning it automatically sweeps through what international media are saying about the Taiwan Strait on YouTube,
+scores it and compiles a daily report. At first it was just a net: cast wide enough, it hauled in a huge pile, and then a person had to read the daily report from top to bottom every day,
+pick out the usable material and work out how to piece it together into an episode. Collecting was automatic; <strong>judgment was entirely manual</strong>.
+That could survive the first month, but not the first year.</p>
+
+<svg class="diagram" viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram: how the sentinel routes material and how topic groups form">
+<defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+<g font-size="16" fill="var(--ink)" text-anchor="middle">
+<rect x="10" y="20" width="150" height="52" rx="8" fill="none" stroke="var(--line)"/><text x="85" y="42">Daily scan</text><text x="85" y="62" class="cap" style="font-size:12px">EN/JP media, think tanks</text>
+<rect x="200" y="20" width="150" height="52" rx="8" fill="none" stroke="var(--line)"/><text x="275" y="42">Score &amp; tag</text><text x="275" y="62" class="cap">heat · size · source</text>
+<rect x="390" y="20" width="150" height="52" rx="8" fill="var(--accent)" fill-opacity="0.12" stroke="var(--accent)"/><text x="465" y="42">Routing</text><text x="465" y="62" class="cap">the sentinel decides</text>
+<rect x="580" y="0" width="110" height="36" rx="6" fill="none" stroke="var(--accent)"/><text x="635" y="24" font-size="14">⚡ Breaking</text>
+<rect x="580" y="44" width="110" height="36" rx="6" fill="none" stroke="var(--line)"/><text x="635" y="68" font-size="14">Weekly digest</text>
+<rect x="580" y="88" width="110" height="36" rx="6" fill="none" stroke="var(--line)"/><text x="635" y="112" font-size="14">Specials shelf</text>
+<rect x="580" y="132" width="110" height="36" rx="6" fill="none" stroke="var(--line)" stroke-dasharray="4 3"/><text x="635" y="156" font-size="14" fill="var(--muted)">Suggest drop</text>
+<line x1="160" y1="46" x2="196" y2="46" stroke="var(--muted)" marker-end="url(#ar3)"/>
+<line x1="350" y1="46" x2="386" y2="46" stroke="var(--muted)" marker-end="url(#ar3)"/>
+<line x1="540" y1="36" x2="576" y2="22" stroke="var(--muted)" marker-end="url(#ar3)"/>
+<line x1="540" y1="46" x2="576" y2="60" stroke="var(--muted)" marker-end="url(#ar3)"/>
+<line x1="540" y1="58" x2="576" y2="102" stroke="var(--muted)" marker-end="url(#ar3)"/>
+<line x1="540" y1="66" x2="576" y2="146" stroke="var(--muted)" marker-end="url(#ar3)"/>
+<rect x="200" y="170" width="260" height="56" rx="8" fill="none" stroke="var(--line)"/><text x="330" y="192">Topic groups hit the radar</text><text x="330" y="212" class="cap">Needs ≥3 solid items in 30 days</text>
+<rect x="200" y="248" width="260" height="44" rx="8" fill="var(--accent)" fill-opacity="0.75"/><text x="330" y="276" fill="var(--card)">Human: Start production / Drop</text>
+<path d="M620 170 C600 190 500 192 464 196" fill="none" stroke="var(--muted)" marker-end="url(#ar3)"/>
+<line x1="330" y1="226" x2="330" y2="244" stroke="var(--muted)" marker-end="url(#ar3)"/>
+<text x="95" y="276" class="cap">Sentinel only suggests drops;</text><text x="95" y="294" class="cap">the call is always a human's</text>
+</g></svg>
+
+<h2>First, teach it what good material is</h2>
+<p>The first step was to put the filtering criteria that lived in a person's head into words. For every piece of material that comes in, the sentinel has to tag a heat rating in stars (is this video surging for a channel of its size?),
+the channel's size, and the type of source (state media, think tank, independent commentary…). Later we added a line that monitors mainstream Japanese media:
+the channel's view shouldn't be boxed in by the English-speaking world, and Japanese outlets often look at the Taiwan Strait from an angle completely different from American and British ones.
+These criteria aren't hard-coded into the program. They live in an "instructions" document that the sentinel rereads every day, and a person can edit it
+and adjust the weights at any time. <strong>Writing the criteria down was the first foundation stone in turning a collector into a newsroom</strong>, because only judgment that can be edited can be taught.</p>
+
+<h2>Then, teach it where each piece should go</h2>
+<p>The second step was routing. Now, for every piece that comes in, the sentinel decides on a destination itself: <strong>breaking</strong> (urgent foreign reports that are most valuable within three days
+and lose most of their value after a week; it recommends a breaking-news insert), <strong>regular</strong> (goes into the weekly digest), <strong>special</strong>
+(can't carry an episode on its own, but belongs to a theme worth building up, so it goes on the shelf to accumulate), or <strong>not recommended</strong>.
+Material rated for a special also has to say clearly "what moment it would suit," and the timing has to come first in the rationale, because that sentence is what the shelf is sorted by.
+One rule matters a great deal: <strong>the sentinel can only suggest dropping something; it can't delete anything itself</strong>. Whether material lives or dies is always a button a human presses.</p>
+
+<h2>Topics grow on their own</h2>
+<p>The third step was letting "topics" surface. A single piece of material doesn't make a show, so the material radar clusters material about the same story into topic groups.
+Only after a group has gathered three substantial pieces within thirty days does it rise onto the list, along with its material list and its momentum
+(is it heating up or cooling off lately?). The freshness score is calculated at the moment the list is viewed: foreign reports published within the last three days float to the top,
+and after a week they sink automatically, so nothing holds a spot forever just because it was "new on the day it was collected." What a person sees is no longer a hundred pieces of material,
+but "these ten topics have enough weight; start work?" Press "Start production" or "Drop": one action.</p>
+
+<h2>Editorial direction is the rudder</h2>
+<p>However autonomous the system gets, the direction is still set by a person. The channel's editorial core is written as one sentence at the very top of the instructions:
+<strong>keep watching Taiwan's place in the international situation</strong>. That means not just conflict, but also how supply chains, diplomacy
+and political changes in neighboring countries affect the Taiwan Strait. All of the sentinel's scoring works under that sentence.
+When the direction changes, we edit that one sentence, and the next day the whole newsroom changes course.</p>
+
+<p>Looking back now, "autonomy" wasn't a feature designed on some particular day. It's what accumulated from writing human judgment down, one rule at a time, as rules that can be edited,
+and then letting the system follow them every day. It's like training a new editor: for the first three months you correct every list they hand you;
+later you only look at the headlines they pick.</p>
+
+<h2 id="update-1209">12/09 update: 📡 material radar version 2, adding a 🔬 research topic layer</h2>
+<p>Version 1 of the radar clustered material into topic groups, but those groups rose and fell with the news cycle: on the list while hot, sinking once they cooled.
+That suited the weekly digest, but it wasn't enough for special editions. Specials need topics that can be built up slowly and dug into over time.
+Version 2 adds another layer between the materials and the programs: <strong>research topics</strong>. This layer is the most crucial piece of the whole topic-selection system.</p>
+
+<h3>Three levels: tier → research topic → material</h3>
+<p>The channel owner laid out the architecture by voice on 12/01. Taiwan's cultural seasons and cultural events, its famous scenic routes, its world-leading technology:
+these sit at the level of a "tier." Research topics branch out beneath a tier. Research topics are candidates for special editions,
+and only when the material inside is rich and mature enough does production on a program begin. That same afternoon, the channel owner renamed one of the tiers:
+"Taiwan's world-leading technology" became "Taiwan's star industries that the world is watching."</p>
+<ul>
+<li><strong>Tier</strong>: for organizing only; no news goes here. For example, "Taiwan's star industries that the world is watching."</li>
+<li><strong>Research topic</strong>: this is where the news goes. Each topic accumulates its own material, and production starts only when the material is rich and mature enough.</li>
+<li><strong>Material</strong>: the foreign reports and commentary the sentinel brings back every day, sorted into the matching research topics.</li>
+</ul>
+
+<figure><img src="img/radar-v2-tier.jpg" width="1249" height="587" loading="lazy" alt="Material radar panel: under the tier &quot;Taiwan's star industries that the world is watching&quot; are four research topics, each marked with statuses such as item count, new material within three days, deep research and ready for a special; on the right is the big round-up version"><figcaption>Under "Taiwan's star industries that the world is watching" there are currently 4 research topics: Taiwan's semiconductor industry and its upstream and downstream supply chain, 21 items; how foreign media study TSMC, 55 items; bicycle design and manufacturing, 13 items; how foreign media study the Hsinchu Science Park, 29 items.</figcaption></figure>
+
+<h3>Reading the signals: every tag speaks to motivation and maturity</h3>
+<p>The tags attached to each research topic on the panel aren't decoration. Each one reveals two things about the topic:
+<strong>why it's worth doing</strong> (motivation) and <strong>how far it is from starting production</strong> (maturity).</p>
+<ul>
+<li><strong>Item count</strong>: how much foreign media have actually said about it. This is the most direct signal of whether "the outside world is watching"; the bigger the number, the better the topic holds up.</li>
+<li><strong>⚡ Within three days</strong>: new reports have come in during the past three days, meaning the topic is being discussed right now and is time-sensitive.</li>
+<li><strong>🔬 Deep research</strong>: the channel owner has decided to dig into this topic, launching deep research and searching for it more often (more on this in the next section). This is human motivation, not heat calculated by a machine.</li>
+<li><strong>📊 Special: almost there / ready to make</strong>: a reading of maturity. "Almost there" means some material or angles are still missing; "ready to make" means the material is mature and work can start.</li>
+<li><strong>+N next to the 📋 big round-up version</strong>: how many new items have come in since the last big round-up. When that number gets large, the reading may be out of date, and it's time for another round-up.</li>
+</ul>
+
+<figure><img src="img/radar-v2-signals.jpg" width="1500" height="376" loading="lazy" alt="Research topics under another tier: Yilan International Children's Folklore and Folkgame Festival, 7 items; Mazu pilgrimage, 14 items, deep research, special almost there; arts seasons and music festivals around Taiwan, 14 items; Lantern Festival, 34 items, deep research, special almost there, 14 new since the big round-up; Pingxi sky lanterns, 10 items, 2 new since the big round-up"><figcaption>Research topics under another tier. Arrows mark a few signals worth reading.</figcaption></figure>
+
+<p>Read the signals in this image together and you can see where each topic stands:</p>
+<ul>
+<li>The <strong>Mazu pilgrimage</strong> and <strong>arts seasons and music festivals around Taiwan</strong> both have 14 items, but only the Mazu pilgrimage has deep research running and has reached "almost there." Same count, different motivation, so they move at different speeds. The number alone can't decide which topic to make.</li>
+<li>The <strong>Lantern Festival</strong>: 34 items, deep research, "almost there," and <strong>+14</strong> more since the big round-up. The new material comes to close to 40% of the original; one more round-up could well move it from "almost there" to "ready to make."</li>
+<li>The <strong>Yilan International Children's Folklore and Folkgame Festival</strong> at 7 items and <strong>Pingxi sky lanterns</strong> at 10 (+2): still at the natural-search stage, letting material build up slowly for now.</li>
+</ul>
+<p>In the past, finding out "which topic is ready to start" meant going through every topic's material; now one glance at the signals shows where to put the effort.</p>
+
+<h3>From research to production: four stages</h3>
+<p>A research topic goes through four stages between being opened and becoming a program:</p>
+<ol>
+<li><strong>Natural search</strong>: the sentinel scans at its usual pace, and foreign reports under this topic build up one by one on their own. First we see how many people out there are actually talking about it.</li>
+<li><strong>Launch 🔬 deep research</strong>: once a topic looks promising, deep research is triggered. Searches aimed at this topic run more often, instead of waiting for it to be caught along the way.</li>
+<li><strong>Review the 📋 big round-up</strong>: the accumulated material is organized into one version for a person to review. Is there enough material? Are the angles varied enough?</li>
+<li><strong>Move into story planning</strong>: if the round-up looks mature enough, the topic enters the early stage of Story Planning and formally turns from a research topic into an episode.</li>
+</ol>
+<p>The two most recent programs were made exactly this way: <strong>the Hsinchu Science Park</strong> and <strong>Taiwan's election culture</strong>.
+For both, foreign reports were first built up slowly inside a research topic, deep research was launched to fill in the material, and the big round-up was reviewed to confirm it was mature enough before planning and production began.</p>
+
+<h3>From "waiting for the news" to "going out and digging"</h3>
+<p>At the tier level there are three buttons: <strong>Open a research topic</strong>, <strong>Step up collection for the topics below</strong>, and <strong>Notes and outline</strong>.
+Version 1 of the radar could only wait for material to surface on its own; version 2 can set a direction. Whatever topic the channel owner wants to make gets a research topic of its own,
+and the sentinel is told to step up collection on those topics. People decide where a topic goes; the machine gathers material until there's enough.</p>
+
+<h3>Why this layer matters so much</h3>
+<p>Research topics separate "choosing topics" from "timeliness." Urgent foreign reports still go to breaking-news inserts and the weekly digest;
+topics worth turning into a special no longer have to rise and fall with the news cycle. Instead they keep accumulating on the shelf until "Special: ready to make" lights up.
+A topic like "how foreign media study TSMC" can't carry an episode on a single foreign report; with 55 items gathered, it becomes a complete map.
+Back to the metaphor above: the new editor now doesn't just pick headlines, but also keeps watch over several long-running topics for you and reminds you which one is ready to start.</p>
+
+<p class="muted">This channel is produced and documented with AI assistance; topic choices, judgments and viewpoints are the channel owner's own.</p>
+
+<nav><a href="index-en.html">Devlog (English)</a><a href="index.html" lang="zh-Hant">開發誌（中文）</a><a href="../index.html">Home</a><a href="https://www.youtube.com/@HowWorldSeesTaiwan">YouTube channel</a></nav>
+</main></body></html>

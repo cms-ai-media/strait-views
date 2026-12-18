@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Input vs. return: what building the tools cost, and what it brought back | Devlog</title>
+<meta name="description" content="The accounts after nine weeks on air: about 2.1 billion effective tokens of AI usage, 45% of it spent on building tools; in return, 47 public videos, 93,000 views and 154 subscribers. Promo Shorts took 79% of the views, and one Short with an AI-generated news anchor on its thumbnail got 26,000 views in a day. An honest look at input against return.">
+<link rel="stylesheet" href="../style.css">
+<style>
+.tools{width:100%;border-collapse:collapse;margin:14px 0 22px;font-size:15px}
+.tools th,.tools td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+.tools th{color:var(--muted);font-weight:600}
+.wrap{overflow-x:auto}
+</style></head><body><main>
+<p class="muted">Devlog · 2026-11-21 · Series (12) Input vs. return · <a href="2026-11-21-input-vs-return.html" lang="zh-Hant">中文版</a></p>
+<h1>Input vs. return: what building the tools cost, and what it brought back</h1>
+
+<p>The focus of this channel has always been <strong>building the tools</strong>: for one person with twenty or thirty minutes a day to keep a long-running program going, what makes it possible is a production platform that does more and more on its own.
+New tools keep being built and old ones keep being reworked, and every round costs resources. So the control panel has a page called "📊 Channel performance", split into two halves:</p>
+<ul>
+<li><strong>📺 YouTube performance</strong>: the real numbers for published videos on YouTube (views, likes, comments), pulled automatically every 8 hours.</li>
+<li><strong>💰 Production resources</strong>: what each episode and each piece of tool development cost: AI conversation usage (tokens), time, how many instructions the channel owner had to give, and the money spent on cloud GPUs.</li>
+</ul>
+<p>We don't chase trending topics or traffic. Still, what we put in and what came back are worth setting side by side, honestly, at least once.
+Here are the accounts for the channel's first nine weeks (2026-09-18 to 11-21).</p>
+
+<h2>Input: half of the AI usage went into tools</h2>
+<p>The AI conversations run on a monthly plan, not billed by usage. The "effective tokens" below convert input, output and cache onto one scale using rough cost ratios. <strong>It is a rough conversion, not a bill</strong>, meant only for comparing sizes.</p>
+<div class="wrap"><table class="tools">
+<tr><th>Where it went</th><th>Effective tokens</th><th>Share</th></tr>
+<tr><td><strong>Tool development</strong>: control panel 460 million, scripts and infrastructure 100 million, tool changes made in passing while producing episodes 370 million</td><td>about 930 million</td><td><strong>45%</strong></td></tr>
+<tr><td><strong>Routine production</strong>: choosing original audio, writing, voicing, rendering, publishing</td><td>about 840 million</td><td>40%</td></tr>
+<tr><td><strong>The information sentinel</strong>: gathering and scoring foreign news automatically every day</td><td>about 140 million</td><td>7%</td></tr>
+<tr><td><strong>Other channel work</strong>: planning, positioning, odd questions</td><td>about 180 million</td><td>8%</td></tr>
+<tr><td><strong>Total</strong></td><td><strong>about 2.1 billion</strong></td><td>100%</td></tr>
+</table></div>
+<p>The biggest item under "tool changes made in passing" was the episode where the digital host first appeared: tool development alone took about 170 million, eighty percent of that episode.
+On top of that, cloud GPUs came into use on 11/15; by 11/20, nine machines had run for about 19 hours, for $14.07 in total (accounts in <a href="2026-11-17-cloud-gpu-en.html">(9) Renting cloud GPUs</a>).</p>
+
+<h2>Return: 47 videos, 93,000 views</h2>
+<p>Snapshot on the morning of 11/21: 47 public videos, 93,319 total views, 154 subscribers.</p>
+<div class="wrap"><table class="tools">
+<tr><th>Type</th><th>Videos</th><th>Views</th><th>Share</th><th>Median</th></tr>
+<tr><td>Promo Shorts</td><td>25</td><td>73,381</td><td><strong>79%</strong></td><td>1,546</td></tr>
+<tr><td>Regular episodes</td><td>14</td><td>14,308</td><td>15%</td><td>461</td></tr>
+<tr><td>Special editions</td><td>8</td><td>5,630</td><td>6%</td><td>620</td></tr>
+</table></div>
+
+<h2>An honest comparison</h2>
+<ul>
+<li><strong>What costs the most is watched the least.</strong> A special edition takes 36 million to 100 million effective tokens, the most effort of any program; all 8 of them together account for only 6% of views.</li>
+<li><strong>What costs the least is watched the most.</strong> Promo Shorts are mostly cut from the full episodes, made almost in passing, yet 25 of them took nearly eighty percent of the views.</li>
+<li><strong>Worked out, every view has about 22,000 effective tokens behind it.</strong> At the current scale, that ratio doesn't look good. But nearly half the tokens bought tools, and tools keep being used; this account has to be read over a longer stretch.</li>
+<li><strong>Part of the return on tool development isn't in views but in the channel owner's time.</strong> In the first two weeks on air, a regular episode needed 12–58 instructions from the channel owner in the conversation;
+after the "tablet as a remote control" dispatch went live, several episodes needed only 0–2; after the digital host was added and another round of development began, it went back up to 14–17. When a new tool goes live, the input rises first and then falls. We expect to see that pattern again and again.</li>
+</ul>
+
+<h2>A side note: one Short, 26,000 views in a day</h2>
+<p>On 11/20 we published a 37-second promo Short, "What did Japanese reporters see on the campaign trail in Taiwan?", about a Japanese TV network's report from the Taipei campaign trail.
+Its thumbnail showed an illustrative AI-generated Japanese news anchor (noted in the description). <strong>One day after going up, it had passed 26,000 views</strong> (26,473 in the 11/21 morning snapshot): a single Short took 28% of the whole channel's views.
+In the comments, quite a few people said they came because of the anchor on the thumbnail.</p>
+<p>The channel owner's reaction: there's nothing wrong with that, it was just surprising, and it was a reminder of one thing:
+<strong>chasing traffic is one thing; building the tools step by step, solidly, is the work that can't be skipped later on, and the foundation for growing over the long run.</strong></p>
+<p>So these two pages will stay side by side in the control panel: one showing the audience, the other showing what we ourselves spent. When the numbers look good, we won't chase them; when they look bad, we won't hide from them.</p>
+
+<p>Related: <a href="2026-11-08-dispatch-en.html">(6) Turning a tablet into a remote control</a>, <a href="2026-11-17-cloud-gpu-en.html">(9) Renting cloud GPUs</a>,
+<a href="2026-11-11-toolchain-en.html">Appendix: Toolchain</a>.</p>
+
+<p class="muted">This channel is produced and documented with AI assistance; topic choices, judgments and viewpoints are the channel owner's own. The host on screen is an original AI-generated character.
+View counts are a snapshot from the YouTube Data API on the morning of 2026-11-21; tokens are a rough conversion from conversation logs, assigned by section when one conversation covered several tasks, so there is some error.</p>
+
+<nav><a href="index-en.html">Devlog (English)</a><a href="index.html" lang="zh-Hant">開發誌（中文）</a><a href="../index.html">Home</a><a href="https://www.youtube.com/@HowWorldSeesTaiwan">YouTube channel</a></nav>
+</main></body></html>
